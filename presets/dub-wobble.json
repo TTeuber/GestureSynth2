@@ -1,0 +1,23 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "dub wobble",
+  "category": "bass",
+  "params": {
+    "osc_saw": 0.7, "osc_sub": 0.85, "osc_shape": 0.02, "osc_range": "8",
+    "lp_cut": 420, "lp_res": 0.35, "lp_drive": 0.3,
+    "amp_level": 0.8,
+    "voice_mode": "mono",
+    "lfo1_sync": true, "lfo1_div": "1/8t", "lfo1_trig": "note",
+    "lfo2_sync": true, "lfo2_div": "1/2",
+    "env1_a": 0.003, "env1_d": 0.3, "env1_s": 1, "env1_r": 0.15
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "lfo1", "to": "lp_cut", "depth": 0.2 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.25 },
+    { "from": "macro2", "to": "lp_res", "depth": 0.45 },
+    { "from": "lfo2", "to": "lp_cut", "depth": 0.07 }
+  ],
+  "macros": ["open", "throat", "", ""]
+}

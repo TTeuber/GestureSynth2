@@ -1,3 +1,10 @@
 add_executable (gs_describe describe.cpp)
 target_link_libraries (gs_describe PRIVATE gs_core gs_warnings)
 target_compile_definitions (gs_describe PRIVATE GS_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+
+if (GS_BUILD_PLUGIN)
+    add_executable (gs_presets presets.cpp)
+    target_link_libraries (gs_presets PRIVATE GestureSynth2 gs_warnings)
+    target_include_directories (gs_presets PRIVATE $<TARGET_PROPERTY:GestureSynth2,INCLUDE_DIRECTORIES>)
+    target_compile_definitions (gs_presets PRIVATE $<TARGET_PROPERTY:GestureSynth2,COMPILE_DEFINITIONS>)
+endif ()

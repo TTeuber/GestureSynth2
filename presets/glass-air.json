@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "glass air",
+  "category": "pads",
+  "params": {
+    "osc_saw": 0.2, "osc_pulse": 0.6, "osc_pw": 0.3, "osc_noise": 0.05, "osc_tone": 0.95,
+    "hp_cut": 330,
+    "lp_cut": 7500, "lp_res": 0.05,
+    "amp_level": 0.52,
+    "voice_count": 12,
+    "lfo1_rate": 3.6,
+    "cho_mode": "i", "cho_mix": 0.6,
+    "rev_on": true, "rev_decay": 8, "rev_mix": 0.44, "rev_damp": 12000, "rev_pre": 0.035,
+    "env1_a": 1.3, "env1_d": 1.5, "env1_s": 0.78, "env1_r": 3
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "key", "to": "hp_cut", "depth": 0.12 },
+    { "from": "lfo1", "to": "osc_tune", "depth": 0.025 },
+    { "from": "macro1", "to": "hp_cut", "depth": 0.25 },
+    { "from": "macro2", "to": "osc_noise", "depth": 0.4 }
+  ],
+  "macros": ["thin", "breath", "", ""]
+}

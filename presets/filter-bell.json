@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "filter bell",
+  "category": "plucks",
+  "params": {
+    "osc_saw": 0, "osc_pulse": 0.8, "osc_pw": 0.24,
+    "hp_cut": 140,
+    "lp_cut": 330, "lp_res": 0.6,
+    "amp_level": 0.65,
+    "dly_on": true, "dly_div": "1/8", "dly_fbk": 0.38, "dly_mix": 0.26, "dly_ping": true,
+    "rev_on": true, "rev_decay": 3, "rev_mix": 0.26,
+    "env1_a": 0.001, "env1_d": 0.8, "env1_s": 0, "env1_r": 0.7,
+    "env2_a": 0.001, "env2_d": 0.42, "env2_s": 0, "env2_r": 0.4
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.45 },
+    { "from": "key", "to": "lp_cut", "depth": 0.18 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.1 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "dly_mix", "depth": 0.35 }
+  ],
+  "macros": ["ring", "echo", "", ""]
+}

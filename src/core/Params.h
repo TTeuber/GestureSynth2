@@ -76,34 +76,40 @@ struct ParamDef
 
     constexpr bool isDiscrete() const { return kind == Kind::integer || kind == Kind::choice || kind == Kind::toggle; }
 
-    float fromNorm (float n) const
+    // Between the 0..1 hosts use and real units. Float in the engine; files use double,
+    // because float cannot tell very short times apart well enough to come back the same.
+    template <typename T>
+    T fromNorm (T n) const
     {
-        n = n < 0.0f ? 0.0f : (n > 1.0f ? 1.0f : n);
+        const T lo = T (min), hi = T (max);
+        n = n < T (0) ? T (0) : (n > T (1) ? T (1) : n);
         switch (kind)
         {
-            case Kind::linear:  return min + (max - min) * n;
-            case Kind::log:     return min * std::pow (max / min, n);
-            case Kind::power:   return min + (max - min) * std::pow (n, shape);
+            case Kind::linear:  return lo + (hi - lo) * n;
+            case Kind::log:     return lo * std::pow (hi / lo, n);
+            case Kind::power:   return lo + (hi - lo) * std::pow (n, T (shape));
             case Kind::integer:
-            case Kind::choice:  return std::round (min + (max - min) * n);
-            case Kind::toggle:  return n >= 0.5f ? 1.0f : 0.0f;
+            case Kind::choice:  return std::round (lo + (hi - lo) * n);
+            case Kind::toggle:  return n >= T (0.5) ? T (1) : T (0);
         }
-        return min;
+        return lo;
     }
 
-    float toNorm (float v) const
+    template <typename T>
+    T toNorm (T v) const
     {
-        v = v < min ? min : (v > max ? max : v);
+        const T lo = T (min), hi = T (max);
+        v = v < lo ? lo : (v > hi ? hi : v);
         switch (kind)
         {
-            case Kind::log:   return std::log (v / min) / std::log (max / min);
-            case Kind::power: return std::pow ((v - min) / (max - min), 1.0f / shape);
+            case Kind::log:   return std::log (v / lo) / std::log (hi / lo);
+            case Kind::power: return std::pow ((v - lo) / (hi - lo), T (1) / T (shape));
             case Kind::linear:
             case Kind::integer:
             case Kind::choice:
             case Kind::toggle: break;
         }
-        return (v - min) / (max - min);
+        return (v - lo) / (hi - lo);
     }
 };
 

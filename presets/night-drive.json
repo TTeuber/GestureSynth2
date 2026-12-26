@@ -1,0 +1,27 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "night drive",
+  "category": "arps",
+  "params": {
+    "osc_saw": 0.92, "osc_pulse": 0.6, "osc_pw": 0.35,
+    "lp_cut": 620, "lp_res": 0.32,
+    "amp_level": 1,
+    "lfo1_sync": true, "lfo1_div": "4/1",
+    "arp_on": true, "arp_mode": "up", "arp_div": "1/16", "arp_oct": 2, "arp_gate": 0.45, "arp_swing": 0, "arp_steps": 8, "arp_s1": 1, "arp_s2": 0.45, "arp_s3": 0.7, "arp_s4": 0.45, "arp_s5": 0.9, "arp_s6": 0.45, "arp_s7": 0.7, "arp_s8": 0.55,
+    "cho_mode": "i", "cho_mix": 0.35,
+    "dly_on": true, "dly_div": "1/8d", "dly_fbk": 0.42, "dly_mix": 0.24, "dly_ping": true,
+    "rev_on": true, "rev_decay": 2.6, "rev_mix": 0.18,
+    "env1_a": 0.001, "env1_d": 0.4, "env1_s": 0.2, "env1_r": 0.12,
+    "env2_a": 0.001, "env2_d": 0.16, "env2_s": 0, "env2_r": 0.1
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.26 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.18 },
+    { "from": "lfo1", "to": "lp_cut", "depth": 0.12 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "dly_mix", "depth": 0.35 }
+  ],
+  "macros": ["city", "echo", "", ""]
+}

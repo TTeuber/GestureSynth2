@@ -1,0 +1,24 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "acid squelch",
+  "category": "bass",
+  "params": {
+    "osc_saw": 0.85, "osc_range": "8", "osc_tune": 0,
+    "lp_cut": 300, "lp_res": 0.78, "lp_drive": 0.45,
+    "amp_level": 0.81, "amp_vel": 0.3,
+    "voice_mode": "legato",
+    "glide": 0.07,
+    "env1_a": 0.001, "env1_d": 0.9, "env1_s": 0.55, "env1_r": 0.06,
+    "env2_a": 0.001, "env2_d": 0.28, "env2_s": 0, "env2_r": 0.1
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.3 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.14 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "lp_res", "depth": 0.2 },
+    { "from": "macro3", "to": "lp_drive", "depth": 0.5 }
+  ],
+  "macros": ["cutoff", "squelch", "dirt", ""]
+}

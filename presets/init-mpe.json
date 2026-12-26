@@ -1,0 +1,16 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "init mpe",
+  "category": "templates",
+  "params": {
+    "mpe_on": true,
+    "lp_cut": 1200,
+    "amp_level": 0.55
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "pressure", "to": "amp_level", "depth": 0.25 },
+    { "from": "slide", "to": "lp_cut", "depth": 0.35 }
+  ]
+}

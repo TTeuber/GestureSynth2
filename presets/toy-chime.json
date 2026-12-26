@@ -1,0 +1,23 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "toy chime",
+  "category": "plucks",
+  "params": {
+    "osc_saw": 0, "osc_sub": 0.95, "osc_shape": 0.33, "osc_range": "2",
+    "lp_cut": 9000, "lp_res": 0,
+    "amp_level": 0.52,
+    "dly_on": true, "dly_div": "1/8", "dly_fbk": 0.45, "dly_mix": 0.3, "dly_ping": true,
+    "rev_on": true, "rev_decay": 2.4, "rev_mix": 0.26, "rev_damp": 10000,
+    "env1_a": 0.001, "env1_d": 1, "env1_s": 0, "env1_r": 0.9,
+    "env4_a": 0.001, "env4_d": 0.03, "env4_s": 0, "env4_r": 0.03
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env4", "to": "osc_tune", "depth": 0.32 },
+    { "from": "random", "to": "amp_pan", "depth": 0.3 },
+    { "from": "macro1", "to": "osc_shape", "depth": 0.4 },
+    { "from": "macro2", "to": "dly_fbk", "depth": 0.4 }
+  ],
+  "macros": ["wood", "echo", "", ""]
+}

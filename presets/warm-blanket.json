@@ -1,0 +1,26 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "warm blanket",
+  "category": "pads",
+  "params": {
+    "osc_saw": 0.45, "osc_pulse": 0.35, "osc_sub": 0.5, "osc_shape": 0.15,
+    "lp_cut": 880, "lp_res": 0.05, "lp_drive": 0.2,
+    "amp_level": 0.9,
+    "voice_count": 12,
+    "lfo1_rate": 0.25,
+    "lfo2_rate": 0.4, "lfo2_mode": "drift",
+    "cho_mode": "i", "cho_mix": 0.55,
+    "rev_on": true, "rev_decay": 4, "rev_mix": 0.26,
+    "env1_a": 0.5, "env1_d": 1, "env1_s": 0.9, "env1_r": 1.6
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "lfo1", "to": "osc_pw", "depth": 0.18 },
+    { "from": "lfo2", "to": "osc_tune", "depth": 0.03 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.12 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 }
+  ],
+  "macros": ["thread", "room", "", ""]
+}

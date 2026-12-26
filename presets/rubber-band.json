@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "rubber band",
+  "category": "bass",
+  "params": {
+    "osc_saw": 0.2, "osc_pulse": 0.75, "osc_pw": 0.28, "osc_sub": 0.35, "osc_range": "8",
+    "lp_cut": 170, "lp_res": 0.55,
+    "amp_level": 0.94,
+    "voice_mode": "mono",
+    "glide": 0.03,
+    "env1_a": 0.001, "env1_d": 0.45, "env1_s": 0.3, "env1_r": 0.09,
+    "env2_a": 0.001, "env2_d": 0.16, "env2_s": 0, "env2_r": 0.08,
+    "env4_a": 0.001, "env4_d": 0.04, "env4_s": 0, "env4_r": 0.04
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.42 },
+    { "from": "env4", "to": "osc_tune", "depth": 0.3 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.15 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "osc_pw", "depth": -0.25 }
+  ],
+  "macros": ["snap", "thin", "", ""]
+}

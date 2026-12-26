@@ -1,0 +1,24 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "console organ",
+  "category": "keys",
+  "params": {
+    "osc_saw": 0, "osc_pulse": 0.6, "osc_sub": 0.7, "osc_shape": 0.12,
+    "lp_cut": 5200, "lp_res": 0.05,
+    "amp_level": 0.41, "amp_vel": 0,
+    "vib_rate": 6.2, "vib_depth": 0.1,
+    "voice_count": 12,
+    "cho_mode": "i+ii", "cho_mix": 0.5,
+    "env1_a": 0.002, "env1_d": 0.1, "env1_s": 1, "env1_r": 0.05,
+    "env4_a": 0.001, "env4_d": 0.05, "env4_s": 0, "env4_r": 0.05
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env4", "to": "osc_noise", "depth": 0.25 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.2 },
+    { "from": "macro2", "to": "vib_depth", "depth": 0.35 },
+    { "from": "macro3", "to": "lp_drive", "depth": 0.6 }
+  ],
+  "macros": ["drawbar", "shake", "drive", ""]
+}

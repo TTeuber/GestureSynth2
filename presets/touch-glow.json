@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "touch glow",
+  "category": "gestures",
+  "params": {
+    "mpe_on": true,
+    "osc_saw": 0, "osc_sub": 0.85, "osc_shape": 0.05, "osc_pulse": 0.12, "osc_pw": 0.2,
+    "lp_cut": 1200, "lp_res": 0.3,
+    "amp_level": 0.64, "amp_vel": 0.6,
+    "cho_mode": "i", "cho_mix": 0.45,
+    "rev_on": true, "rev_decay": 6, "rev_mix": 0.38,
+    "env1_a": 0.01, "env1_d": 2.5, "env1_s": 0.45, "env1_r": 1.4
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "pressure", "to": "osc_shape", "depth": 0.45 },
+    { "from": "pressure", "to": "lp_cut", "depth": 0.25 },
+    { "from": "slide", "to": "osc_pulse", "depth": 0.5 },
+    { "from": "random", "to": "amp_pan", "depth": 0.2 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 }
+  ],
+  "macros": ["warmth", "halo", "", ""]
+}

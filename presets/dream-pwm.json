@@ -1,0 +1,26 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "dream pwm",
+  "category": "pads",
+  "params": {
+    "osc_saw": 0, "osc_pulse": 0.8,
+    "hp_cut": 80,
+    "lp_cut": 1900, "lp_res": 0.12,
+    "amp_level": 0.4,
+    "voice_count": 12,
+    "lfo1_rate": 0.18,
+    "lfo2_rate": 0.09,
+    "cho_mode": "i", "cho_mix": 0.5,
+    "rev_on": true, "rev_decay": 7, "rev_mix": 0.38,
+    "env1_a": 1, "env1_d": 1, "env1_s": 0.8, "env1_r": 2.2
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "lfo1", "to": "osc_pw", "depth": 0.24 },
+    { "from": "lfo2", "to": "lp_cut", "depth": 0.08 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 }
+  ],
+  "macros": ["bright", "dream", "", ""]
+}

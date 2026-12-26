@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "thumb box",
+  "category": "plucks",
+  "params": {
+    "osc_saw": 0, "osc_sub": 0.85, "osc_shape": 0.3, "osc_noise": 0.12, "osc_tone": 0.35, "osc_range": "4",
+    "hp_cut": 90,
+    "lp_cut": 800, "lp_res": 0.25,
+    "amp_level": 0.87,
+    "rev_on": true, "rev_decay": 1.3, "rev_mix": 0.18, "rev_size": 0.25,
+    "env1_a": 0.001, "env1_d": 0.55, "env1_s": 0, "env1_r": 0.4,
+    "env2_a": 0.001, "env2_d": 0.07, "env2_s": 0, "env2_r": 0.06
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.35 },
+    { "from": "env2", "to": "osc_noise", "depth": 0.3 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.22 },
+    { "from": "key", "to": "lp_cut", "depth": 0.12 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "lp_drive", "depth": 0.7 }
+  ],
+  "macros": ["nail", "buzz", "", ""]
+}

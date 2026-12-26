@@ -1,0 +1,27 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "bow pressure",
+  "category": "gestures",
+  "params": {
+    "mpe_on": true,
+    "osc_saw": 0.85,
+    "uni_count": 2, "uni_detune": 0.15, "uni_width": 0.3,
+    "hp_cut": 130,
+    "lp_cut": 750, "lp_res": 0.22, "lp_drive": 0.15,
+    "amp_level": 0.44, "amp_vel": 0.4,
+    "vib_rate": 5.2,
+    "rev_on": true, "rev_decay": 2.8, "rev_mix": 0.24, "rev_size": 0.35,
+    "env1_a": 0.12, "env1_d": 0.5, "env1_s": 0.85, "env1_r": 0.22
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "pressure", "to": "lp_cut", "depth": 0.26 },
+    { "from": "pressure", "to": "amp_level", "depth": 0.24 },
+    { "from": "slide", "to": "vib_depth", "depth": 0.45 },
+    { "from": "slide", "to": "lp_res", "depth": 0.2 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "lp_drive", "depth": 0.5 }
+  ],
+  "macros": ["bridge", "rosin", "", ""]
+}

@@ -1,0 +1,22 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "sonar",
+  "category": "fx",
+  "params": {
+    "osc_saw": 0, "osc_sub": 0.9, "osc_shape": 0, "osc_range": "2",
+    "lp_cut": 3500, "lp_res": 0.2,
+    "amp_level": 1,
+    "dly_on": true, "dly_div": "1/2", "dly_fbk": 0.68, "dly_mix": 0.42, "dly_ping": true, "dly_diff": 0.5, "dly_wow": 0.4,
+    "rev_on": true, "rev_decay": 12, "rev_mix": 0.5, "rev_damp": 3500,
+    "env1_a": 0.002, "env1_d": 0.5, "env1_s": 0, "env1_r": 0.6,
+    "env4_a": 0.001, "env4_d": 0.5, "env4_s": 0, "env4_r": 0.4
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env4", "to": "osc_tune", "depth": 0.12 },
+    { "from": "macro1", "to": "dly_fbk", "depth": 0.2 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 }
+  ],
+  "macros": ["depth", "sea", "", ""]
+}

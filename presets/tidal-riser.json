@@ -1,0 +1,24 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "tidal riser",
+  "category": "fx",
+  "params": {
+    "osc_saw": 0, "osc_noise": 0.85, "osc_tone": 0.45,
+    "lp_cut": 240, "lp_res": 0.4,
+    "hp_cut": 60,
+    "amp_level": 0.93,
+    "uni_width": 1,
+    "rev_on": true, "rev_decay": 6, "rev_mix": 0.4,
+    "env1_a": 5, "env1_d": 1, "env1_s": 0.8, "env1_r": 2.5, "env1_ac": -0.4,
+    "env2_a": 5, "env2_d": 0.8, "env2_s": 1, "env2_r": 2.5, "env2_ac": -0.2
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.5 },
+    { "from": "env2", "to": "osc_tone", "depth": 0.35 },
+    { "from": "macro1", "to": "osc_saw", "depth": 0.7 },
+    { "from": "macro2", "to": "lp_res", "depth": 0.45 }
+  ],
+  "macros": ["tone", "whistle", "", ""]
+}

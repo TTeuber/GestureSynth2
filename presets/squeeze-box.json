@@ -1,0 +1,27 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "squeeze box",
+  "category": "gestures",
+  "params": {
+    "mpe_on": true,
+    "osc_saw": 0.3, "osc_pulse": 0.7, "osc_pw": 0.38, "osc_sub": 0.3,
+    "uni_count": 2, "uni_detune": 0.3, "uni_width": 0.4,
+    "hp_cut": 170,
+    "lp_cut": 1700, "lp_res": 0.12,
+    "amp_level": 0.3, "amp_vel": 0.2,
+    "lfo3_rate": 5.8,
+    "rev_on": true, "rev_decay": 1.6, "rev_mix": 0.18,
+    "env1_a": 0.05, "env1_d": 0.3, "env1_s": 0.9, "env1_r": 0.1
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "pressure", "to": "amp_level", "depth": 0.3 },
+    { "from": "pressure", "to": "lp_cut", "depth": 0.16 },
+    { "from": "slide", "to": "uni_detune", "depth": 0.4 },
+    { "from": "lfo3", "to": "amp_level", "depth": 0.05 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "osc_sub", "depth": 0.6 }
+  ],
+  "macros": ["reeds", "bass", "", ""]
+}

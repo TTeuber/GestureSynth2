@@ -1,0 +1,24 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "juno growl",
+  "category": "bass",
+  "params": {
+    "osc_saw": 0.8, "osc_sub": 0.7, "osc_range": "8",
+    "lp_cut": 190, "lp_res": 0.32,
+    "hp_cut": 28,
+    "amp_level": 0.74,
+    "voice_count": 4,
+    "cho_mode": "i", "cho_mix": 0.4,
+    "env1_a": 0.002, "env1_d": 0.5, "env1_s": 0.8, "env1_r": 0.1,
+    "env2_a": 0.002, "env2_d": 0.35, "env2_s": 0.25, "env2_r": 0.15
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.32 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.12 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "lp_res", "depth": 0.4 }
+  ],
+  "macros": ["open", "growl", "", ""]
+}

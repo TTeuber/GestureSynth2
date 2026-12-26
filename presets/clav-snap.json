@@ -1,0 +1,23 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "clav snap",
+  "category": "keys",
+  "params": {
+    "osc_saw": 0, "osc_pulse": 0.9, "osc_pw": 0.16,
+    "hp_cut": 160,
+    "lp_cut": 900, "lp_res": 0.45, "lp_slope": "12",
+    "amp_level": 0.6, "amp_vel": 0.7,
+    "voice_count": 12,
+    "env1_a": 0.001, "env1_d": 0.8, "env1_s": 0.05, "env1_r": 0.05,
+    "env2_a": 0.001, "env2_d": 0.18, "env2_s": 0.1, "env2_r": 0.06
+  },
+  "routes": [
+    { "from": "env2", "to": "lp_cut", "depth": 0.28 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.18 },
+    { "from": "wheel", "to": "lp_cut", "depth": 0.2 },
+    { "from": "macro1", "to": "osc_pw", "depth": 0.4 },
+    { "from": "macro2", "to": "lp_res", "depth": 0.4 }
+  ],
+  "macros": ["pickup", "quack", "", ""]
+}

@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "wide open",
+  "category": "pads",
+  "params": {
+    "osc_saw": 0.9,
+    "uni_count": 7, "uni_detune": 0.3, "uni_width": 1,
+    "hp_cut": 140,
+    "lp_cut": 5200, "lp_res": 0.05,
+    "amp_level": 0.41,
+    "voice_count": 8,
+    "rev_on": true, "rev_decay": 5.5, "rev_mix": 0.32,
+    "env1_a": 0.35, "env1_d": 1, "env1_s": 0.9, "env1_r": 1.8,
+    "env2_a": 1.4, "env2_d": 1, "env2_s": 1, "env2_r": 1
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.12 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "uni_detune", "depth": 0.45 },
+    { "from": "macro3", "to": "hp_cut", "depth": 0.4 }
+  ],
+  "macros": ["sky", "swarm", "lift", ""]
+}

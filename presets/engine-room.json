@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "engine room",
+  "category": "fx",
+  "params": {
+    "osc_saw": 0.7, "osc_range": "16", "osc_sub": 0.7, "osc_noise": 0.35, "osc_tone": 0.2,
+    "uni_count": 4, "uni_detune": 0.7, "uni_width": 1,
+    "lp_cut": 260, "lp_res": 0.5, "lp_drive": 0.8,
+    "amp_level": 0.45,
+    "lfo1_rate": 7,
+    "lfo2_mode": "drift", "lfo2_rate": 0.35,
+    "rev_on": true, "rev_decay": 5, "rev_mix": 0.35, "rev_bass": 0.9,
+    "env1_a": 0.8, "env1_d": 1, "env1_s": 1, "env1_r": 1.8
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "lfo1", "to": "amp_level", "depth": 0.18 },
+    { "from": "lfo2", "to": "lp_cut", "depth": 0.14 },
+    { "from": "lfo2", "to": "osc_tune", "depth": 0.12 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.35 },
+    { "from": "macro2", "to": "uni_detune", "depth": 0.3 }
+  ],
+  "macros": ["throttle", "wear", "", ""]
+}

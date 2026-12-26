@@ -1,0 +1,27 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "slow tide",
+  "category": "pads",
+  "params": {
+    "osc_saw": 0.7, "osc_noise": 0.16, "osc_tone": 0.5,
+    "uni_count": 3, "uni_detune": 0.3, "uni_width": 1,
+    "lp_cut": 420, "lp_res": 0.2,
+    "amp_level": 0.47,
+    "voice_count": 8,
+    "lfo1_sync": true, "lfo1_div": "2/1",
+    "lfo2_sync": true, "lfo2_div": "4/1",
+    "dly_on": true, "dly_div": "1/4", "dly_fbk": 0.45, "dly_mix": 0.2, "dly_diff": 0.6,
+    "rev_on": true, "rev_decay": 8, "rev_mix": 0.36,
+    "env1_a": 1.8, "env1_d": 1, "env1_s": 1, "env1_r": 3
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "lfo1", "to": "lp_cut", "depth": 0.2 },
+    { "from": "lfo2", "to": "osc_noise", "depth": 0.22 },
+    { "from": "lfo1", "to": "amp_level", "depth": 0.12 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "uni_detune", "depth": 0.35 }
+  ],
+  "macros": ["swell", "drift", "", ""]
+}

@@ -1,0 +1,27 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "glass keys",
+  "category": "keys",
+  "params": {
+    "osc_saw": 0, "osc_sub": 0.85, "osc_shape": 0.25, "osc_pulse": 0.3, "osc_pw": 0.1, "osc_range": "4",
+    "hp_cut": 180,
+    "lp_cut": 2400, "lp_res": 0.3,
+    "amp_level": 0.7,
+    "voice_count": 12,
+    "cho_mode": "i", "cho_mix": 0.5,
+    "dly_on": true, "dly_div": "1/4", "dly_fbk": 0.3, "dly_mix": 0.14, "dly_ping": true,
+    "rev_on": true, "rev_decay": 4, "rev_mix": 0.28, "rev_damp": 9000,
+    "env1_a": 0.001, "env1_d": 1.9, "env1_s": 0.1, "env1_r": 0.8,
+    "env2_a": 0.001, "env2_d": 0.6, "env2_s": 0.1, "env2_r": 0.6
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.16 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.16 },
+    { "from": "random", "to": "amp_pan", "depth": 0.2 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.45 }
+  ],
+  "macros": ["glint", "hall", "", ""]
+}

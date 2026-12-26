@@ -1,0 +1,29 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "formless",
+  "category": "gestures",
+  "params": {
+    "mpe_on": true,
+    "osc_saw": 0.55, "osc_noise": 0.25, "osc_tone": 0.5,
+    "uni_count": 4, "uni_detune": 0.35, "uni_width": 1,
+    "hp_cut": 200,
+    "lp_cut": 900, "lp_res": 0.6, "lp_slope": "12",
+    "amp_level": 0.26,
+    "lfo1_mode": "drift", "lfo1_rate": 0.8,
+    "dly_on": true, "dly_div": "1/8d", "dly_fbk": 0.5, "dly_mix": 0.25, "dly_diff": 0.7, "dly_ping": true,
+    "rev_on": true, "rev_decay": 9, "rev_mix": 0.45,
+    "env1_a": 0.4, "env1_d": 1, "env1_s": 0.9, "env1_r": 2.4
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "slide", "to": "lp_cut", "depth": 0.4 },
+    { "from": "pressure", "to": "amp_level", "depth": 0.2 },
+    { "from": "pressure", "to": "osc_noise", "depth": 0.4 },
+    { "from": "lfo1", "to": "lp_cut", "depth": 0.08 },
+    { "from": "lfo1", "to": "amp_pan", "depth": 0.3 },
+    { "from": "macro1", "to": "lp_res", "depth": 0.3 },
+    { "from": "macro2", "to": "dly_fbk", "depth": 0.35 }
+  ],
+  "macros": ["vowel", "smoke", "", ""]
+}

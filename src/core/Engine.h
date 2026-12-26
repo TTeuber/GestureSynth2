@@ -97,6 +97,7 @@ private:
     void updateSettings();
     void updateGlobals();
     void handle (const Event& e);
+    void switchArp();
     void tickArp();
     Expression expressionFor (const Voice& v) const;
     void renderEffects (float* left, float* right, int n);

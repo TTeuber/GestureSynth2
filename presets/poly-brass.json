@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "poly brass",
+  "category": "leads",
+  "params": {
+    "osc_saw": 0.85,
+    "uni_count": 2, "uni_detune": 0.22, "uni_width": 0.5,
+    "lp_cut": 620, "lp_res": 0.14,
+    "amp_level": 0.61,
+    "lfo3_rate": 5, "lfo3_fade": 0.6,
+    "rev_on": true, "rev_decay": 2.4, "rev_mix": 0.18,
+    "env1_a": 0.02, "env1_d": 0.3, "env1_s": 0.88, "env1_r": 0.2,
+    "env2_a": 0.05, "env2_d": 0.55, "env2_s": 0.55, "env2_r": 0.25
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.3 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.14 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 },
+    { "from": "lfo3", "to": "osc_tune", "depth": 0.03 }
+  ],
+  "macros": ["swell", "hall", "", ""]
+}

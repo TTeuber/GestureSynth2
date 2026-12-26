@@ -1,0 +1,20 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "deep sub",
+  "category": "bass",
+  "params": {
+    "osc_saw": 0.12, "osc_sub": 0.95, "osc_shape": 0.05, "osc_range": "4",
+    "lp_cut": 600, "lp_res": 0,
+    "amp_level": 0.53, "amp_vel": 0.3,
+    "voice_mode": "mono",
+    "env1_a": 0.004, "env1_d": 0.5, "env1_s": 0.9, "env1_r": 0.12
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.25 },
+    { "from": "macro2", "to": "osc_shape", "depth": 0.4 },
+    { "from": "macro3", "to": "lp_drive", "depth": 0.6 }
+  ],
+  "macros": ["open", "edge", "drive", ""]
+}

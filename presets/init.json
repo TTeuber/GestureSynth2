@@ -4,5 +4,7 @@
   "name": "init",
   "category": "templates",
   "params": {},
-  "routes": [{ "from": "wheel", "to": "vib_depth", "depth": 0.55 }]
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 }
+  ]
 }

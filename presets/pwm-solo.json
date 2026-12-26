@@ -1,0 +1,24 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "pwm solo",
+  "category": "leads",
+  "params": {
+    "osc_saw": 0, "osc_pulse": 0.85,
+    "lp_cut": 4600, "lp_res": 0.18,
+    "amp_level": 0.53,
+    "voice_mode": "legato",
+    "glide": 0.05,
+    "lfo1_rate": 0.7,
+    "dly_on": true, "dly_div": "1/8d", "dly_fbk": 0.35, "dly_mix": 0.2,
+    "env1_a": 0.004, "env1_d": 0.4, "env1_s": 0.85, "env1_r": 0.25
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "lfo1", "to": "osc_pw", "depth": 0.28 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "dly_mix", "depth": 0.35 },
+    { "from": "pressure", "to": "vib_depth", "depth": 0.4 }
+  ],
+  "macros": ["bright", "echo", "", ""]
+}

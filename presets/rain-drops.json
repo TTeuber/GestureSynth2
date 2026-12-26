@@ -1,0 +1,24 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "rain drops",
+  "category": "plucks",
+  "params": {
+    "osc_saw": 0, "osc_sub": 0.9, "osc_shape": 0.05, "osc_range": "4",
+    "lp_cut": 3000, "lp_res": 0.35,
+    "amp_level": 0.78,
+    "dly_on": true, "dly_div": "1/8d", "dly_fbk": 0.52, "dly_mix": 0.34, "dly_ping": true, "dly_diff": 0.35,
+    "rev_on": true, "rev_decay": 5.5, "rev_mix": 0.38,
+    "env1_a": 0.001, "env1_d": 0.32, "env1_s": 0, "env1_r": 0.3,
+    "env4_a": 0.001, "env4_d": 0.06, "env4_s": 0, "env4_r": 0.06
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env4", "to": "osc_tune", "depth": 0.42 },
+    { "from": "random", "to": "amp_pan", "depth": 0.5 },
+    { "from": "random", "to": "lp_cut", "depth": 0.12 },
+    { "from": "macro1", "to": "dly_fbk", "depth": 0.35 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 }
+  ],
+  "macros": ["puddles", "sky", "", ""]
+}

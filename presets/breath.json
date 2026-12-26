@@ -1,0 +1,27 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "breath",
+  "category": "gestures",
+  "params": {
+    "mpe_on": true,
+    "osc_saw": 0.35, "osc_pulse": 0.35, "osc_pw": 0.3, "osc_noise": 0.22, "osc_tone": 0.6,
+    "hp_cut": 150,
+    "lp_cut": 520, "lp_res": 0.25,
+    "amp_level": 1, "amp_vel": 0.3,
+    "lfo3_rate": 4.8,
+    "rev_on": true, "rev_decay": 3.5, "rev_mix": 0.3,
+    "env1_a": 0.08, "env1_d": 0.4, "env1_s": 0.8, "env1_r": 0.35
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "pressure", "to": "amp_level", "depth": 0.32 },
+    { "from": "pressure", "to": "lp_cut", "depth": 0.3 },
+    { "from": "slide", "to": "osc_pw", "depth": -0.25 },
+    { "from": "slide", "to": "osc_noise", "depth": 0.25 },
+    { "from": "lfo3", "to": "osc_tune", "depth": 0.03 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 }
+  ],
+  "macros": ["reed", "hall", "", ""]
+}

@@ -1,0 +1,27 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "choir dust",
+  "category": "pads",
+  "params": {
+    "osc_saw": 0.5, "osc_pulse": 0.3, "osc_pw": 0.22, "osc_noise": 0.2, "osc_tone": 0.6,
+    "hp_cut": 260,
+    "lp_cut": 1150, "lp_res": 0.55, "lp_slope": "12",
+    "amp_level": 0.76,
+    "voice_count": 12,
+    "lfo1_rate": 4.8, "lfo1_fade": 1,
+    "lfo2_rate": 0.5, "lfo2_mode": "drift",
+    "cho_mode": "ii", "cho_mix": 0.5,
+    "rev_on": true, "rev_decay": 6, "rev_mix": 0.4,
+    "env1_a": 0.7, "env1_d": 1, "env1_s": 0.85, "env1_r": 1.9
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "lfo1", "to": "osc_tune", "depth": 0.035 },
+    { "from": "lfo2", "to": "lp_cut", "depth": 0.07 },
+    { "from": "key", "to": "lp_cut", "depth": 0.1 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.18 },
+    { "from": "macro2", "to": "osc_noise", "depth": 0.4 }
+  ],
+  "macros": ["vowel", "breath", "", ""]
+}

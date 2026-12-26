@@ -1,0 +1,25 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "nylon dust",
+  "category": "plucks",
+  "params": {
+    "osc_saw": 0.8, "osc_pulse": 0.72, "osc_pw": 0.2, "osc_noise": 0.08,
+    "lp_cut": 420, "lp_res": 0.2,
+    "hp_cut": 70,
+    "amp_level": 0.84, "amp_vel": 0.75,
+    "cho_mode": "i", "cho_mix": 0.25,
+    "rev_on": true, "rev_decay": 2, "rev_mix": 0.2,
+    "env1_a": 0.001, "env1_d": 1.1, "env1_s": 0, "env1_r": 0.35,
+    "env2_a": 0.001, "env2_d": 0.24, "env2_s": 0, "env2_r": 0.2
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.33 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.2 },
+    { "from": "random", "to": "osc_pw", "depth": 0.1 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 }
+  ],
+  "macros": ["pluck", "room", "", ""]
+}

@@ -1,0 +1,22 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "stepper",
+  "category": "fx",
+  "params": {
+    "osc_saw": 0.8,
+    "lp_cut": 1000, "lp_res": 0.62,
+    "amp_level": 0.75,
+    "lfo1_mode": "s+h", "lfo1_sync": true, "lfo1_div": "1/16", "lfo1_trig": "song",
+    "dly_on": true, "dly_div": "1/8", "dly_fbk": 0.5, "dly_mix": 0.3, "dly_ping": true,
+    "env1_a": 0.003, "env1_d": 0.6, "env1_s": 0.8, "env1_r": 0.2
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "lfo1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "lp_res", "depth": 0.35 },
+    { "from": "lfo1", "to": "amp_pan", "depth": 0.3 }
+  ],
+  "macros": ["tune", "ping", "", ""]
+}

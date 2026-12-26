@@ -1,0 +1,26 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "whistle sub",
+  "category": "leads",
+  "params": {
+    "osc_saw": 0, "osc_sub": 0.95, "osc_shape": 0, "osc_range": "4", "osc_noise": 0.06, "osc_tone": 0.8,
+    "lp_cut": 5200, "lp_res": 0.05,
+    "amp_level": 0.45,
+    "voice_mode": "legato",
+    "glide": 0.08,
+    "vib_rate": 5.5,
+    "lfo3_rate": 5.2, "lfo3_fade": 0.5,
+    "dly_on": true, "dly_div": "1/4", "dly_fbk": 0.35, "dly_mix": 0.18,
+    "rev_on": true, "rev_decay": 3.4, "rev_mix": 0.3,
+    "env1_a": 0.03, "env1_d": 0.2, "env1_s": 0.92, "env1_r": 0.3
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "pressure", "to": "vib_depth", "depth": 0.45 },
+    { "from": "lfo3", "to": "osc_tune", "depth": 0.05 },
+    { "from": "macro1", "to": "osc_noise", "depth": 0.35 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.35 }
+  ],
+  "macros": ["air", "hall", "", ""]
+}

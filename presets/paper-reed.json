@@ -1,0 +1,28 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "paper reed",
+  "category": "leads",
+  "params": {
+    "osc_saw": 0, "osc_pulse": 0.8, "osc_pw": 0.14, "osc_noise": 0.1, "osc_tone": 0.5,
+    "hp_cut": 240,
+    "lp_cut": 1900, "lp_res": 0.42,
+    "amp_level": 0.7,
+    "voice_mode": "legato",
+    "glide": 0.03,
+    "lfo3_rate": 4.6, "lfo3_fade": 0.4,
+    "rev_on": true, "rev_decay": 1.8, "rev_mix": 0.22,
+    "env1_a": 0.04, "env1_d": 0.3, "env1_s": 0.85, "env1_r": 0.14,
+    "env2_a": 0.06, "env2_d": 0.4, "env2_s": 0.6, "env2_r": 0.2
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.12 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.14 },
+    { "from": "lfo3", "to": "osc_tune", "depth": 0.045 },
+    { "from": "pressure", "to": "lp_cut", "depth": 0.2 },
+    { "from": "macro1", "to": "osc_pw", "depth": 0.35 },
+    { "from": "macro2", "to": "osc_noise", "depth": 0.4 }
+  ],
+  "macros": ["body", "breath", "", ""]
+}

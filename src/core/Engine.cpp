@@ -122,6 +122,7 @@ void Engine::process (float* left, float* right, int n, const Transport& transpo
         if (tickPosition == 0)
         {
             updateParams();
+            switchArp(); // before the notes, or it would silence ones played this moment
             while (next < queued && queue[size_t (next)].offset <= done)
                 handle (queue[size_t (next++)]);
             startTick();
@@ -379,14 +380,13 @@ Expression Engine::expressionFor (const Voice& v) const
 
 //==============================================================================
 
-void Engine::tickArp()
+void Engine::switchArp()
 {
-    Player player { *this };
     const bool on = isOn (P::arp_on), hold = on && isOn (P::arp_hold);
-
     if (on != arpWasOn)
     {
         arpWasOn = on;
+        Player player { *this };
         arp.silence (player);
         releaseAll();
         arp.restart();
@@ -395,8 +395,13 @@ void Engine::tickArp()
     if (arpWasHold && ! hold)
         arp.dropReleased();
     arpWasHold = hold;
-    if (! on)
+}
+
+void Engine::tickArp()
+{
+    if (! arpWasOn)
         return;
+    Player player { *this };
 
     ArpSettings s;
     s.mode = ArpMode (int (value (P::arp_mode) + 0.5f));
@@ -404,7 +409,7 @@ void Engine::tickArp()
     s.steps = std::max (1, int (value (P::arp_steps) + 0.5f));
     s.gate = globalValues[size_t (idx (P::arp_gate))];
     s.swing = globalValues[size_t (idx (P::arp_swing))];
-    s.hold = hold;
+    s.hold = arpWasHold;
     for (int i = 0; i < kNumArpSteps; ++i)
         s.levels[size_t (i)] = value (offset (P::arp_s1, i));
 

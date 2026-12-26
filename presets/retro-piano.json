@@ -1,0 +1,24 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "retro piano",
+  "category": "keys",
+  "params": {
+    "osc_saw": 0.85, "osc_pulse": 0.62, "osc_pw": 0.3,
+    "lp_cut": 520, "lp_res": 0.12,
+    "amp_level": 0.86, "amp_vel": 0.7,
+    "voice_count": 12,
+    "rev_on": true, "rev_decay": 1.9, "rev_mix": 0.2,
+    "env1_a": 0.001, "env1_d": 1.8, "env1_s": 0.12, "env1_r": 0.25,
+    "env2_a": 0.001, "env2_d": 0.8, "env2_s": 0.1, "env2_r": 0.3
+  },
+  "routes": [
+    { "from": "wheel", "to": "vib_depth", "depth": 0.55 },
+    { "from": "env2", "to": "lp_cut", "depth": 0.27 },
+    { "from": "velocity", "to": "lp_cut", "depth": 0.2 },
+    { "from": "key", "to": "lp_cut", "depth": 0.1 },
+    { "from": "macro1", "to": "lp_cut", "depth": 0.3 },
+    { "from": "macro2", "to": "rev_mix", "depth": 0.4 }
+  ],
+  "macros": ["bright", "room", "", ""]
+}

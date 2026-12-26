@@ -302,6 +302,23 @@ TEST_CASE ("arpeggiator follows the song position")
     }
 }
 
+TEST_CASE ("a note played at the moment the arp is switched is not lost")
+{
+    for (const float before : { 0.0f, 1.0f })
+    {
+        CAPTURE (before);
+        auto r = open();
+        r.set (P::arp_on, before);
+        r.note (48);
+        r.run (4800);
+        r.off (48);
+        r.set (P::arp_on, 1.0f - before);
+        r.note (60);
+        r.run (1200);
+        CHECK (r.engine->activeVoices() > 0);
+    }
+}
+
 TEST_CASE ("chords, unison and resonance stay within full scale")
 {
     auto r = open();
