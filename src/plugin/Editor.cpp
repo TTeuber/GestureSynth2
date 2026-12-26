@@ -35,6 +35,19 @@ namespace
         }
         return std::nullopt;
     }
+
+    /** The width it was last left at, or less if the whole page would not fit on this screen. */
+    int openingWidth (double units)
+    {
+        double width = double (Settings::get ("width", kDefaultWidth));
+        if (const auto* display = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay())
+        {
+            constexpr double kTitleBars = 90.0; // the host's own
+            const auto area = display->userBounds;
+            width = juce::jmin (width, double (area.getWidth()), (double (area.getHeight()) - kTitleBars) * kUnitsWide / units);
+        }
+        return juce::jlimit (kMinWidth, kMaxWidth, int (width));
+    }
 } // namespace
 
 //==============================================================================
@@ -47,7 +60,7 @@ Editor::Editor (Processor& p) : AudioProcessorEditor (p), processor (p), browser
     setResizable (true, false); // the page draws its own corner handle
     const double units = Settings::get ("keys", true) ? 1340.0 : 1200.0;
     setShape (kUnitsWide / units);
-    const int width = juce::jlimit (kMinWidth, kMaxWidth, int (Settings::get ("width", kDefaultWidth)));
+    const int width = openingWidth (units);
     setSize (width, juce::roundToInt (width * units / kUnitsWide));
 
     auto url = juce::WebBrowserComponent::getResourceProviderRoot();

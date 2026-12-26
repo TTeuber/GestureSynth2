@@ -16,15 +16,16 @@ namespace
 class MainWindow final : public juce::DocumentWindow
 {
 public:
-    MainWindow (const juce::String& title, juce::PropertySet* settings)
+    MainWindow (const juce::String& title, juce::PropertySet& s)
         : DocumentWindow (title, juce::Colour (0xff080c0b), minimiseButton | closeButton),
-          holder (settings, false, {}, nullptr, {}, true)
+          holder (&s, false, {}, nullptr, {}, true),
+          settings (s)
     {
         setUsingNativeTitleBar (true);
         editor.reset (holder.processor->createEditorAndMakeActive());
         setContentNonOwned (editor.get(), true);
         setResizable (false, false); // resized from the corner of the page, which keeps its shape
-        centreWithSize (getWidth(), getHeight());
+        placeOnScreen();
         gs::showAudioSettings = [this] { holder.showAudioSettingsDialog(); };
         setVisible (true);
     }
@@ -32,6 +33,8 @@ public:
     ~MainWindow() override
     {
         gs::showAudioSettings = nullptr;
+        settings.setValue ("windowX", getX());
+        settings.setValue ("windowY", getY());
         clearContentComponent();
         holder.processor->editorBeingDeleted (editor.get());
         editor = nullptr;
@@ -42,6 +45,19 @@ public:
     juce::StandalonePluginHolder holder;
 
 private:
+    void placeOnScreen()
+    {
+        // The 32 leaves room for the title bar, which the bounds do not include.
+        if (settings.containsKey ("windowX") && settings.containsKey ("windowY"))
+        {
+            const auto wanted = getBounds().withPosition (settings.getIntValue ("windowX"), settings.getIntValue ("windowY"));
+            if (const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect (wanted))
+                return setTopLeftPosition (wanted.constrainedWithin (display->userBounds.toNearestInt().withTrimmedTop (32)).getPosition());
+        }
+        centreWithSize (getWidth(), getHeight());
+    }
+
+    juce::PropertySet& settings;
     std::unique_ptr<juce::AudioProcessorEditor> editor;
 };
 
@@ -57,7 +73,7 @@ public:
         juce::PropertiesFile::Options options;
         gs::dataFolder().createDirectory();
         settings = std::make_unique<juce::PropertiesFile> (gs::dataFolder().getChildFile ("standalone.settings"), options);
-        window = std::make_unique<MainWindow> (getApplicationName(), settings.get());
+        window = std::make_unique<MainWindow> (getApplicationName(), *settings);
     }
 
     void shutdown() override
