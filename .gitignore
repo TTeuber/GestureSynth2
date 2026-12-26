@@ -1,0 +1,12 @@
+# Build output
+/build*/
+/dist/
+node_modules/
+/ui/dist/
+
+# Local
+.DS_Store
+.vscode/
+.idea/
+*.wav
+/screenshots/
