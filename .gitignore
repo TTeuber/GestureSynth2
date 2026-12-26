@@ -1,0 +1,22 @@
+# Build output
+Builds/
+build*/
+cmake-build-*/
+Install/
+Testing/
+packaging/Output/
+CMakeUserPresets.json
+compile_commands.json
+
+# Web UI
+ui/node_modules/
+ui/dist/
+ui/.vite/
+*.tsbuildinfo
+
+# IDE / OS
+.idea/
+.vscode/
+*.xcworkspace
+**/.DS_Store
+.env
