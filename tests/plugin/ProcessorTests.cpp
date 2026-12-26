@@ -166,9 +166,7 @@ TEST_CASE ("State survives a round trip")
         const auto state = stateOf (a);
         b.setStateInformation (state.getData(), int (state.getSize()));
         CHECK (a.getPatch().soundsLike (b.getPatch()));
-        const auto again = stateOf (b); // and does not drift
-        a.setStateInformation (again.getData(), int (again.getSize()));
-        CHECK (a.getPatch().soundsLike (randomPatch (seed)));
+        CHECK ((stateOf (b) == state)); // to the byte
         CHECK_FALSE (b.canUndo());
     }
 }

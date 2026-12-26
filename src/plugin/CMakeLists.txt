@@ -94,3 +94,4 @@ clap_juce_extensions_plugin (TARGET GestureSynth2
     CLAP_ID "${GS_BUNDLE_ID}"
     CLAP_FEATURES instrument synthesizer stereo
     CLAP_PROCESS_EVENTS_RESOLUTION_SAMPLES 32)
+add_dependencies (GestureSynth2_All GestureSynth2_CLAP)

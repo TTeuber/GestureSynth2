@@ -18,13 +18,17 @@ namespace
     // Short, stable numbers: 0.35 rather than 0.3499999940395355.
     double tidy (float v) { return toDigits (double (v), 6); }
 
-    // A parameter in its own units, with no more digits than it takes to come back the same.
-    double readable (const ParamDef& p, float norm)
+    // A parameter in its own units, with no more digits than it takes to come back
+    // exactly, or when that does not matter, near enough.
+    double readable (const ParamDef& p, float norm, bool exactly)
     {
         const double exact = p.fromNorm (double (norm));
-        for (int digits = 2; digits < 12; ++digits)
-            if (const double v = toDigits (exact, digits); std::abs (p.toNorm (v) - double (norm)) < 2.0e-7)
+        for (int digits = 2; digits < 17; ++digits)
+        {
+            const double v = toDigits (exact, digits), back = p.toNorm (v);
+            if (exactly ? juce::exactlyEqual (float (back), norm) : std::abs (back - double (norm)) < 5.0e-5)
                 return v;
+        }
         return exact;
     }
 
@@ -165,7 +169,7 @@ juce::var Patch::toJson (bool sparse) const
         else if (p.kind == Kind::integer)
             values->setProperty (id, int (v));
         else
-            values->setProperty (id, readable (p, n));
+            values->setProperty (id, readable (p, n, ! sparse));
     }
     root->setProperty ("params", juce::var (values));
     root->setProperty ("routes", routesToJson (routes));
