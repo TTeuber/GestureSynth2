@@ -1,0 +1,160 @@
+@font-face {
+  font-family: Geist;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: Geist, system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: default;
+}
+
+/* Type: four sizes and no others. */
+text {
+  fill: var(--n);
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.t-numeral { font-size: 150px; font-weight: 400; }
+.t-value { font-size: 48px; }
+.t-label { font-size: 40px; }
+.t-small { font-size: 30px; }
+.left { text-anchor: start; }
+.right { text-anchor: end; }
+.quiet { opacity: 0.45; }
+.rest { opacity: 0.7; }
+
+/* Whatever a hue belongs to, everything inside it is drawn in var(--h). */
+.hue-osc { --h: var(--osc); --h1: var(--osc-hover); --h2: var(--osc-drag); }
+.hue-filter { --h: var(--filter); --h1: var(--filter-hover); --h2: var(--filter-drag); }
+.hue-env { --h: var(--env); --h1: var(--env-hover); --h2: var(--env-drag); }
+.hue-lfo { --h: var(--lfo); --h1: var(--lfo-hover); --h2: var(--lfo-drag); }
+.hue-you { --h: var(--you); --h1: var(--you-hover); --h2: var(--you-drag); }
+
+.fill { fill: var(--h); }
+.stroke { stroke: var(--h); stroke-width: 3; fill: none; stroke-linejoin: miter; }
+/* Where modulation has taken a picture right now. */
+.live { stroke: var(--n); stroke-width: 3; fill: none; pointer-events: none; }
+.tint { stroke: var(--h); stroke-width: 3; fill: none; opacity: 0.3; }
+.wash { fill: var(--h); opacity: 0.3; }
+.over { fill: var(--bg); }
+.accent { fill: var(--accent); }
+.hit { fill: transparent; pointer-events: all; }
+.inert { pointer-events: none; }
+
+/* Controls */
+.ctl { outline: none; }
+.ctl:hover { --h: var(--h1); }
+.ctl.dragging { --h: var(--h2); }
+.ctl.dragging .rest { opacity: 1; }
+.focus { fill: var(--accent); visibility: hidden; }
+.ctl:focus-visible .focus,
+.ctl.typing .focus { visibility: visible; }
+.ctl.typing .readout,
+.ctl.depth .readout { fill: var(--accent); opacity: 1; }
+.ctl.typing .over.readout,
+.ctl.depth .over.readout { fill: var(--bg); }
+.ctl.bypassed { opacity: 0.6; }
+.ctl.bypassed .fill { fill: var(--grey); }
+.ctl.bypassed .tint,
+.ctl.bypassed .stroke { stroke: var(--grey); }
+.armed [data-page]:not([data-page='mod']) .words,
+.armed .ctl.untouched,
+.armed .region.untouched { opacity: 0.4; }
+.armed .ctl.offers:hover,
+.armed .ctl.target,
+.armed .region.target { opacity: 1; }
+
+/* Rails: a track to say something moves this, a range for how far, a notch for now. */
+.track { fill: var(--n); opacity: 0.18; }
+.offer { fill: var(--h); opacity: 0.3; }
+.range { fill: var(--h); }
+.notch { fill: var(--bg); }
+.muted .range { fill: var(--grey); }
+
+/* Pen dot: the one control with round ends */
+.pen { stroke: var(--n); stroke-width: 3; stroke-linecap: round; opacity: 0.35; }
+.ink { stroke: var(--h); stroke-width: 3; stroke-linecap: round; }
+.ring { stroke: var(--h); stroke-width: 3; fill: var(--bg); }
+
+.handle { fill: var(--n); }
+.option { cursor: pointer; }
+.option text { opacity: 0.45; }
+.option:hover text { opacity: 0.7; }
+.option.on text { fill: var(--h); opacity: 1; }
+.option .mark { fill: var(--h); visibility: hidden; }
+.option.on .mark { visibility: visible; }
+.option .glyph { stroke: var(--n); stroke-width: 3; fill: none; opacity: 0.45; }
+.option.on .glyph { stroke: var(--h); opacity: 1; }
+.tab .mark { fill: var(--accent); }
+.tab.on text { fill: var(--n); }
+svg * { outline: none; }
+.glyph-button:focus-visible .icon { stroke: var(--accent); }
+.hit:focus-visible { fill: var(--n); fill-opacity: 0.12; }
+.option:focus-visible text { opacity: 1; }
+
+.glyph-button { cursor: pointer; }
+.glyph-button .icon { stroke: var(--n); stroke-width: 3; fill: none; opacity: 0.55; }
+.glyph-button .solid { fill: var(--h); }
+.glyph-button:hover { --h: var(--h1); }
+.glyph-button:hover .icon { opacity: 1; }
+
+.source { cursor: grab; }
+.source .name { opacity: 0.7; }
+.source:hover .name { opacity: 1; }
+.source.armed-source .name { fill: var(--h); opacity: 1; }
+.source .mark { fill: var(--h); visibility: hidden; }
+.source.armed-source .mark { visibility: visible; }
+
+.scrim { fill: var(--bg); opacity: 0.6; }
+.sheet { fill: var(--overlay); }
+.item { cursor: pointer; }
+.item text { opacity: 0.7; }
+.item:hover text { opacity: 1; }
+.item.on text { fill: var(--h); opacity: 1; }
+.item .mark { fill: var(--h); visibility: hidden; }
+.item.on .mark { visibility: visible; }
+.item.nav.on text { fill: var(--n); }
+.item.nav .mark { fill: var(--accent); }
+
+.key { fill: var(--n); opacity: 0.3; }
+.key.sharp { fill: var(--bg); opacity: 1; }
+.hidden { display: none; }
+
+.preset text { opacity: 1; }
+.preset:hover text { fill: var(--h1); }
+.edited { font-style: normal; fill: var(--h); }
+.unable { pointer-events: none; }
+.unable text { opacity: 0.3; }
+
+.field {
+  position: fixed;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: inset 0 -3px var(--accent);
+  border-radius: 0;
+  color: var(--accent);
+  caret-color: var(--accent);
+  font-family: Geist, system-ui, sans-serif;
+  font-weight: 500;
+}
+.field::placeholder { color: var(--n); opacity: 0.4; }

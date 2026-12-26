@@ -1,0 +1,3 @@
+* text=auto
+ui/src/dev/params.json text eol=lf
+ui/test/engine.json text eol=lf

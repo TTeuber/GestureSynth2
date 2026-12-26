@@ -1,0 +1,20 @@
+{
+  "name": "gesture-synth-2-ui",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "check": "tsc --noEmit",
+    "shots": "node scripts/shots.mjs",
+    "gestures": "node scripts/gestures.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "6.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

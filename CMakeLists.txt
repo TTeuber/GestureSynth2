@@ -34,8 +34,8 @@ option (GS_WERROR "Treat warnings in our own code as errors" OFF)
 # bundle id identify the plugin to DAWs: once released, they must never change.
 set (GS_PRODUCT_NAME "Gesture Synth 2")
 set (GS_COMPANY_NAME "Tyler Teuber")
-set (GS_BUNDLE_ID "com.tylerteuber.gesturesynth2")
-set (GS_MANUFACTURER_CODE "Tteu")
+set (GS_BUNDLE_ID "com.tylerteuber.gesture-synth-2")
+set (GS_MANUFACTURER_CODE "TTBR") # the same maker code as the first GestureSynth
 set (GS_PLUGIN_CODE "Gs2a")
 set (GS_FORMATS Standalone VST3)
 if (APPLE)
@@ -77,6 +77,7 @@ endif ()
 # The synth itself. No JUCE, no allocation while running, no idea it is in a plugin.
 add_library (gs_core STATIC
     src/core/Params.cpp
+    src/core/Describe.cpp
     src/core/Voice.cpp
     src/core/Engine.cpp)
 target_include_directories (gs_core PUBLIC src)
@@ -95,5 +96,6 @@ endif ()
 
 if (GS_BUILD_TESTS)
     enable_testing()
+    add_subdirectory (tools)
     add_subdirectory (tests)
 endif ()

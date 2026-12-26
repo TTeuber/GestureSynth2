@@ -121,7 +121,7 @@ inline constexpr std::array<Names, 3> kVoiceModes { "poly", "mono", "legato" };
 inline constexpr std::array<Names, 5> kChorusModes { "off", "i", "ii", "i+ii", "free" };
 inline constexpr std::array<Names, 3> kLfoModes { "shape", "s+h", "drift" };
 inline constexpr std::array<Names, 3> kLfoTriggers { "free", "note", "song" };
-inline constexpr std::array<Names, 7> kArpModes { "up", "down", "up down", "down up", "played", "random", "chord" };
+inline constexpr std::array<Names, 7> kArpModes { "up", "down", "bounce", "dip", "played", "random", "chord" };
 
 // Ordered slow to fast so a sweep of the control always speeds up.
 inline constexpr std::array<Names, 16> kDivisions { "4/1", "2/1", "1/1", "1/2d", "1/2", "1/4d", "1/2t", "1/4",
