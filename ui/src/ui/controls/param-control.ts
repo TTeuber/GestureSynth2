@@ -22,6 +22,7 @@ import { Rect, type Pt } from "../core/geom";
 import { Node, type PointerInfo } from "../core/node";
 import { root } from "../core/root";
 import { ui } from "../state";
+import { Menu, type MenuItem } from "./menu";
 
 type DragMode = "value" | "mod" | "rail";
 
@@ -41,10 +42,19 @@ const kEngage = 3;
 const kSecondEngage = 14;
 
 export abstract class ParamControl extends Node {
-  /** Pixels of drag for a full sweep */
+  /** Pixels of drag for a full sweep (vertical, and horizontal unless travelX is set) */
   travel = 220;
+  travelX: number | null = null;
   /** Rails are drawn on this side of the value extent */
   railSideY: "right" | "left" = "right";
+  /** Small handles inside a larger picture show modulation differently */
+  showRails = true;
+  /** Dragging up lowers the value (for curves that bend downward) */
+  invertY = false;
+  /** On a 2D control, a drop in the middle modulates the horizontal parameter instead of the vertical one */
+  dropPrefersX = false;
+  /** Shown dimmed (e.g. a free rate while tempo sync is on) unless this returns true */
+  activeWhen: (() => boolean) | null = null;
   private drag: DragState | null = null;
 
   constructor(
@@ -90,7 +100,7 @@ export abstract class ParamControl extends Node {
   abstract drawControl(g: Gfx): void;
 
   isActive(): boolean {
-    return true;
+    return this.activeWhen ? this.activeWhen() : true;
   }
 
   // --- Values ---------------------------------------------------------------------
@@ -118,13 +128,12 @@ export abstract class ParamControl extends Node {
   // --- Drawing -------------------------------------------------------------------
 
   override draw(g: Gfx): void {
-    const focus = ui.focusSource();
-    const dim = focus !== null && !this.touchedBy(focus) && !this.isDragging();
+    const dim = !this.isDragging() && ui.dimmed((s) => this.touchedBy(s), this.modKeys().length > 0);
     const inactive = !this.isActive();
     const alpha = (dim ? metrics.opacity.unselected : 1) * (inactive ? metrics.opacity.bypassed : 1);
     g.alpha(alpha, () => {
       this.drawControl(g);
-      this.drawRails(g);
+      if (this.showRails) this.drawRails(g);
       this.drawDropHint(g);
     });
   }
@@ -145,6 +154,7 @@ export abstract class ParamControl extends Node {
 
   private railRects(axis: "y" | "x"): { r: Routing; rect: Rect; key: string }[] {
     const key = axis === "y" ? this.yKey : this.xKey;
+    if (!this.showRails) return [];
     const list = this.routings(key);
     const { width, gap, spacing } = metrics.rail;
     if (axis === "y") {
@@ -192,11 +202,27 @@ export abstract class ParamControl extends Node {
     }
   }
 
+  /** While a source hovers, preview the rail it would add */
   private drawDropHint(g: Gfx): void {
     const d = root().modDrag;
     if (!d || d.target !== this) return;
+    const key = this.modDropKey(d.p);
+    if (!key) return;
+    const hue = sourceHue(d.source).base;
     const b = this.body();
-    g.strokeRect(b.expand(4), sourceHue(d.source).base, 1, metrics.stroke);
+    g.strokeRect(b.expand(4), hue, 0.4, metrics.stroke);
+    if (!this.showRails) return;
+    const { width, gap, spacing } = metrics.rail;
+    if (key === this.yKey) {
+      const n = this.routings(this.yKey).length;
+      const [top, bottom] = this.yExtent();
+      const x = this.railSideY === "right" ? b.r + gap + n * spacing : b.x - gap - width - n * spacing;
+      g.fill(new Rect(x, top, width, bottom - top), hue);
+    } else {
+      const n = this.routings(this.xKey).length;
+      const [left, right] = this.xExtent();
+      g.fill(new Rect(left, b.b + gap + n * spacing, right - left, width), hue);
+    }
   }
 
   // --- Modulation drop target -------------------------------------------------------------
@@ -209,13 +235,23 @@ export abstract class ParamControl extends Node {
     return this.modKeys().length > 0;
   }
 
-  override onModDrop(source: string, p: Pt): void {
+  /**
+   * On a 2D control the edges pick the axis, matching where its rail will
+   * appear: the right edge is the vertical parameter, the bottom edge the
+   * horizontal one. The middle takes the preferred one.
+   */
+  override modDropKey(p: Pt): string | null {
     const keys = this.modKeys();
-    if (!keys.length) return;
-    // On a 2D control, dropping on the lower band targets the horizontal parameter
+    if (keys.length <= 1) return keys[0] ?? null;
     const b = this.body();
-    const key = keys.length > 1 && this.xKey && p.y > b.y + b.h * 0.75 ? this.xKey : keys[0];
-    if (this.store.routing(source, key)) return;
+    if (p.x > b.x + b.w * 0.82) return this.yKey;
+    if (p.y > b.y + b.h * 0.75) return this.xKey;
+    return this.dropPrefersX ? this.xKey : this.yKey;
+  }
+
+  override onModDrop(source: string, p: Pt): void {
+    const key = this.modDropKey(p);
+    if (!key || this.store.routing(source, key)) return;
     this.store.beginModGesture();
     this.store.setModDepth(source, key, 0.25);
     this.store.endModGesture();
@@ -278,8 +314,8 @@ export abstract class ParamControl extends Node {
     const d = this.drag;
     if (!d) return;
     const fine = e.shift ? 0.15 : 1;
-    const dyNorm = (-e.my / this.travel) * fine;
-    const dxNorm = (e.mx / this.travel) * fine;
+    const dyNorm = (-e.my / this.travel) * fine * (this.invertY ? -1 : 1);
+    const dxNorm = (e.mx / (this.travelX ?? this.travel)) * fine;
 
     if (d.mode === "rail") {
       const r = this.store.routing(d.railSrc!, d.railKey!);
@@ -362,6 +398,25 @@ export abstract class ParamControl extends Node {
     const s = this.store.spec(key);
     const step = s.kind === "float" ? (e.shift ? 0.002 : 0.01) : 1 / Math.max(1, s.max - s.min);
     this.store.setNorm(key, this.store.norm(key) - Math.sign(deltaY) * step);
+  }
+
+  override onContextMenu(e: PointerInfo): void {
+    const items: MenuItem[] = [];
+    const keys = [this.yKey, this.xKey].filter((k): k is string => k !== null);
+    for (const key of keys) {
+      const s = this.store.spec(key);
+      const prefix = keys.length > 1 ? `${s.label}: ` : "";
+      items.push({ label: `${prefix}type a value`, action: () => this.beginTextEdit(key), gap: items.length > 0 });
+      items.push({ label: `${prefix}reset`, action: () => this.store.resetToDefault(key) });
+      for (const r of this.store.routingsTo(key)) {
+        const hue = sourceHue(r.src).base;
+        const name = this.store.sourceSpec(r.src)?.label ?? r.src;
+        items.push({ label: `${name}: ${r.bipolar ? "make one-way" : "make two-way"}`, color: hue, gap: true, action: () => this.store.setModFlag(r.src, r.dst, "bipolar", !r.bipolar) });
+        items.push({ label: `${name}: ${r.bypass ? "enable" : "bypass"}`, color: hue, action: () => this.store.setModFlag(r.src, r.dst, "bypass", !r.bypass) });
+        items.push({ label: `${name}: remove`, color: hue, action: () => this.store.removeMod(r.src, r.dst) });
+      }
+    }
+    Menu.open(items, e);
   }
 
   beginTextEdit(key = this.primaryKey): void {

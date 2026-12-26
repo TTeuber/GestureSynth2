@@ -84,4 +84,8 @@ export class Node {
     return false;
   }
   onModDrop(_source: string, _p: Pt): void {}
+  /** The parameter a source dropped at p would modulate (shown while dragging) */
+  modDropKey(_p: Pt): string | null {
+    return null;
+  }
 }

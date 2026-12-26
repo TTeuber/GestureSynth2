@@ -122,6 +122,83 @@ export class Gfx {
     c.fill(path);
   }
 
+  /** Filled triangle inside the box, pointing in `dir` */
+  triangle(x: number, y: number, w: number, h: number, dir: "left" | "right" | "up" | "down", color: string, alpha = 1): void {
+    const c = this.ctx;
+    c.fillStyle = alpha < 1 ? withAlpha(color, alpha) : color;
+    c.beginPath();
+    if (dir === "left") {
+      c.moveTo(x + w, y);
+      c.lineTo(x, y + h / 2);
+      c.lineTo(x + w, y + h);
+    } else if (dir === "right") {
+      c.moveTo(x, y);
+      c.lineTo(x + w, y + h / 2);
+      c.lineTo(x, y + h);
+    } else if (dir === "up") {
+      c.moveTo(x, y + h);
+      c.lineTo(x + w / 2, y);
+      c.lineTo(x + w, y + h);
+    } else {
+      c.moveTo(x, y);
+      c.lineTo(x + w / 2, y + h);
+      c.lineTo(x + w, y);
+    }
+    c.closePath();
+    c.fill();
+  }
+
+  /** Filled dot: the travelling phase / playhead marker */
+  dot(x: number, y: number, r: number, color: string, alpha = 1): void {
+    const c = this.ctx;
+    c.fillStyle = alpha < 1 ? withAlpha(color, alpha) : color;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  /** Ring filled with the background (pen-dot marker) */
+  ring(x: number, y: number, r: number, color: string): void {
+    const c = this.ctx;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fillStyle = theme().bg;
+    c.fill();
+    c.strokeStyle = color;
+    c.lineWidth = metrics.stroke;
+    c.stroke();
+  }
+
+  /** Line with round caps (only the pen dot's track uses these) */
+  roundLine(x1: number, y1: number, x2: number, y2: number, color: string, alpha = 1): void {
+    const c = this.ctx;
+    c.strokeStyle = alpha < 1 ? withAlpha(color, alpha) : color;
+    c.lineWidth = metrics.stroke;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    c.stroke();
+    c.lineCap = "butt";
+  }
+
+  /** Path through points given as parallel x/y arrays */
+  static path(xs: ArrayLike<number>, ys: ArrayLike<number>, close?: { baseline: number }): Path2D {
+    const p = new Path2D();
+    const n = Math.min(xs.length, ys.length);
+    if (n === 0) return p;
+    if (close) {
+      p.moveTo(xs[0], close.baseline);
+      p.lineTo(xs[0], ys[0]);
+    } else p.moveTo(xs[0], ys[0]);
+    for (let i = 1; i < n; i++) p.lineTo(xs[i], ys[i]);
+    if (close) {
+      p.lineTo(xs[n - 1], close.baseline);
+      p.closePath();
+    }
+    return p;
+  }
+
   /** Square handle centred on (x, y) */
   handle(x: number, y: number, color: string, size: number = metrics.handle): void {
     this.ctx.fillStyle = color;

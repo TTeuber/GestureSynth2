@@ -1,76 +1,116 @@
-// Phase 1 scaffold page: proves the bridge end to end (values, gestures,
-// modulation drag-and-drop, telemetry). Replaced by the real panel in phase 5.
+// The whole window:
+//
+//   top band     name, pages, routing-view hint, scope, meters, palette
+//   page         voice / mod / fx / play / routes
+//   source strip every modulation source as a live picture you drag from
+//   play strip   wheels, keyboard, macros (under their source chips)
 
-import { metrics, sourceHue, theme } from "../theme/tokens";
-import type { Gfx } from "./core/gfx";
+import { metrics, sourceFamily, sourceHue } from "../theme/tokens";
 import { Rect } from "./core/geom";
 import { Node } from "./core/node";
 import { root } from "./core/root";
 import { SourceChip } from "./controls/source-chip";
-import { Tile, WideTile } from "./controls/tile";
-import { ui } from "./state";
+import { Keyboard, kPages, MacroTile, TopBand, Wheel } from "./panels/chrome";
+import { Page, Switcher } from "./panels/layout";
+import { fxPage } from "./pages/fx";
+import { modPage } from "./pages/mod";
+import { playPage } from "./pages/play";
+import { routesPage } from "./pages/routes";
+import { voicePage } from "./pages/voice";
+import { ui, type PageKey } from "./state";
+
+const kStripY = 744;
+const kChipH = 70;
+const kPlayY = 836;
+const kPlayH = 150;
+const kGroupGap = 22;
+
+export function showPage(page: PageKey): void {
+  ui.page = page;
+  root().invalidate();
+}
+
+function strip(): Page {
+  const p = new Page();
+  const sources = ui.store.sources;
+  const groups = new Set(sources.map((s) => sourceFamily(s.key))).size;
+  const avail = metrics.refW - 2 * metrics.gutter;
+  const step = (avail + 10 - kGroupGap * (groups - 1)) / sources.length;
+  const w = step - 10;
+
+  let x = metrics.gutter;
+  let family = sourceFamily(sources[0]?.key ?? "");
+  let macroX = -1;
+  for (const s of sources) {
+    const f = sourceFamily(s.key);
+    if (f !== family) {
+      x += kGroupGap;
+      family = f;
+    }
+    let onOpen: (() => void) | undefined;
+    const n = Number(s.key.slice(-1)) - 1;
+    if (f === "env")
+      onOpen = () => {
+        ui.editorEnv = n;
+        showPage("mod");
+      };
+    else if (f === "lfo")
+      onOpen = () => {
+        ui.editorLfo = n;
+        showPage("mod");
+      };
+    p.put(new SourceChip(s.key, s.label, onOpen), x, kStripY, w, kChipH);
+    if (f === "macro") {
+      if (macroX < 0) macroX = x;
+      p.put(new MacroTile(n), x, kPlayY, w, kPlayH);
+    }
+    x += step;
+  }
+
+  p.put(new Wheel("bend", "bend"), metrics.gutter, kPlayY, 36, kPlayH);
+  p.put(new Wheel("mod", "mod"), metrics.gutter + 52, kPlayY, 36, kPlayH);
+  const kbX = metrics.gutter + 120;
+  const kbR = (macroX > 0 ? macroX : metrics.refW - metrics.gutter) - 40;
+  p.put(new Keyboard(), kbX, kPlayY, kbR - kbX, kPlayH - 10);
+  return p;
+}
 
 export class App extends Node {
-  private tiles: Node[] = [];
-  private chips: SourceChip[] = [];
+  private readonly top = new TopBand();
   private built = false;
 
+  constructor() {
+    super();
+    this.add(this.top);
+    this.top.onPage = showPage;
+  }
+
+  /** Builds the panel once the plugin has sent its parameter list */
   build(): void {
     if (this.built || !ui.store.ready) return;
     this.built = true;
-    for (const key of ["oscLevel", "subLevel", "noiseLevel", "reso", "drive", "oscPw", "glide", "master"]) this.tiles.push(this.add(new Tile(key)));
-    for (const key of ["cutoff", "oscTune", "pan"]) this.tiles.push(this.add(new WideTile(key)));
-    for (const s of ui.store.sources)
-      this.chips.push(
-        this.add(
-          new SourceChip(s.key, s.label, () => {
-            ui.selectedSource = ui.selectedSource === s.key ? null : s.key;
-            root().invalidate();
-          }),
-        ),
-      );
+
+    const pages = new Switcher(() => kPages.findIndex((p) => p.key === ui.page));
+    const builders: Record<PageKey, () => Page> = { voice: voicePage, mod: modPage, fx: fxPage, play: playPage, routes: routesPage };
+    for (const p of kPages) pages.add(builders[p.key]());
+    this.add(pages);
+    this.add(strip());
+
     root().modDragPainter = (g, d) => {
       const hue = sourceHue(d.source);
-      g.fill(new Rect(d.p.x - 6, d.p.y - 6, 12, 12), hue.base);
-      g.text(d.source, d.p.x + 12, d.p.y + 5, { size: "small", color: hue.lite });
+      const name = ui.store.sourceSpec(d.source)?.label ?? d.source;
+      const key = d.target?.modDropKey(d.p) ?? null;
+      const dst = key ? ui.store.spec(key) : null;
+      const label = dst ? `${name} → ${dst.name.toLowerCase()}` : name;
+      g.fill(new Rect(d.p.x - 7, d.p.y - 7, 14, 14), d.target ? hue.drag : hue.base);
+      g.text(label, d.p.x + 14, d.p.y + 5, { size: "label", color: hue.lite });
     };
     this.layout();
+    root().invalidate();
   }
 
   override layout(): void {
-    const g = metrics.gutter;
-    let x = g;
-    const tileW = 96;
-    for (const t of this.tiles.slice(0, 8)) {
-      t.setRect(new Rect(x, 120, tileW, 200));
-      x += tileW + 40;
-    }
-    this.tiles.slice(8).forEach((t, i) => t.setRect(new Rect(g + i * 380, 380, 340, 44)));
-    this.chips.forEach((c, i) => c.setRect(new Rect(g + (i % 10) * 150, 500 + Math.floor(i / 10) * 44, 130, 34)));
-  }
-
-  override draw(gx: Gfx): void {
-    const t = theme();
-    gx.fill(new Rect(0, 0, metrics.refW, metrics.topBand), t.surface);
-    gx.text("gesture synth 2", metrics.gutter, 38, { size: "title" });
-    const status = ui.store.ready ? `${ui.store.backend.isMock ? "browser preview" : "plugin"} · ${ui.store.specs.length} parameters` : "connecting…";
-    gx.text(status, metrics.refW - metrics.gutter, 38, { size: "small", align: "right", alpha: 0.6 });
-    if (!ui.store.ready) return;
-
-    const f = ui.store.frame;
-    if (f) {
-      const scope = f.scope();
-      const r = new Rect(metrics.gutter, 640, metrics.refW - 2 * metrics.gutter, 300);
-      const p = new Path2D();
-      for (let i = 0; i < scope.length; i++) {
-        const x = r.x + (i / (scope.length - 1)) * r.w;
-        const y = r.cy - scope[i] * r.h * 0.5;
-        if (i === 0) p.moveTo(x, y);
-        else p.lineTo(x, y);
-      }
-      gx.glow(t.panel.base, () => gx.strokePath(p, t.panel.base));
-      gx.text(`voices ${f.activeVoices}`, r.x, r.b + 24, { size: "small", alpha: 0.6 });
-    }
-    this.drawChildren(gx);
+    this.top.setRect(new Rect(0, 0, metrics.refW, metrics.topBand));
+    for (const c of this.children) if (c !== this.top) c.setRect(this.rect);
   }
 }

@@ -129,7 +129,11 @@ export const metrics = {
     readout: 0.7,
   },
   topBand: 60,
-  gutter: 28,
+  gutter: 40,
+  /** Space above a picture control for its name and readout */
+  caption: 28,
+  tile: { w: 80, h: 170 },
+  dot: 5,
 } as const;
 
 export function sourceFamily(sourceKey: string): SourceFamily {

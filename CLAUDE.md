@@ -48,6 +48,14 @@ cmake/, JUCE/, modules/clap-juce-extensions/   Submodules. Don't edit them.
 - No boxes, borders or drop shadows. A control is a picture of its value and is filled solid. Text sitting on a fill is inverted.
 - Modulation appears as rails beside each control: the range in the source's hue, plus a live notch for the current value. The patch-cord "connectors" from v1 are gone on purpose.
 - Gestures are the same on every control (`controls/param-control.ts`). Add new controls by subclassing `ParamControl`.
+- Dimming has one rule, `ui.dimmed()` in `ui/state.ts`. While a source is dragged, controls that can't take it dim. In the routing view, everything the source doesn't move dims.
+
+### Where things are
+
+- `ui/src/ui/pages/`: one function per page (voice, mod, fx, play, routes). Each places controls on the reference grid with `Page.put(node, x, y, w, h)`.
+- `ui/src/ui/panels/chrome.ts`: the parts that stay on screen (top band, wheels, keyboard, macros). The source strip is built in `app.ts`.
+- `ui/src/ui/controls/`: tiles, pictures (`pictures.ts`, `fx-views.ts`, `play-views.ts`), the envelope and LFO editors, switches (`basic.ts`), source chips and the context menu.
+- Add `?page=mod` (or fx, play, routes) to the URL to open a page directly. Uncaught UI errors are forwarded to the plugin as `log` messages.
 
 ## Commands
 
@@ -55,7 +63,7 @@ cmake/, JUCE/, modules/clap-juce-extensions/   Submodules. Don't edit them.
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo   # configure
 cmake --build build                                       # all formats (also builds ui/)
 ctest --test-dir build --output-on-failure                # C++ tests
-cd ui && npm run dev       # UI in the browser; open /?demo for a simulated engine
+cd ui && npm run dev       # UI in the browser; open /?demo for a simulated engine (&page=mod to jump to a page)
 cd ui && npm test          # UI unit tests (vitest)
 cd ui && npm run typecheck
 ```
