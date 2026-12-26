@@ -1,0 +1,75 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Analog Strings",
+ "category": "pads",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.3,
+  "oscShape": 0,
+  "uniVoices": 4,
+  "uniDetune": 14,
+  "uniSpread": 0.8,
+  "cutoff": 2200,
+  "reso": 0.1,
+  "filterKey": 0.4,
+  "hpfCutoff": 120,
+  "drift": 0.3,
+  "env1Attack": 0.45,
+  "env1Decay": 1.0,
+  "env1Sustain": 0.85,
+  "env1Release": 1.2,
+  "env2Attack": 0.8,
+  "env2Decay": 1.5,
+  "env2Sustain": 0.5,
+  "env2Release": 1.2,
+  "chorusDepth": 0.7,
+  "chorusMix": 0.55,
+  "chorusRate": 0.4,
+  "reverbSize": 0.7,
+  "reverbDecay": 3.5,
+  "ampVel": 0.35
+ },
+ "mods": [
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.15
+  },
+  {
+   "src": "pressure",
+   "dst": "cutoff",
+   "depth": 0.15
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

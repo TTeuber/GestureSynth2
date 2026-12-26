@@ -160,6 +160,26 @@ void UiBridge::handleMessage (const juce::var& message)
             processor.sendUiMidi (juce::MidiMessage (raw, bytes->size()));
         }
     }
+    else if (type == "loadPreset")
+        processor.presets.load (message["id"].toString());
+    else if (type == "initPreset")
+        processor.presets.loadInit();
+    else if (type == "savePreset")
+        processor.presets.saveUser (message["name"].toString());
+    else if (type == "deletePreset")
+        processor.presets.remove (message["id"].toString());
+    else if (type == "revealPresets")
+    {
+        const auto folder = gs2::PresetManager::userFolder();
+        folder.createDirectory();
+        folder.revealToUser();
+    }
+    else if (type == "midiLearn")
+        processor.midiLearn.learn (gs2::paramFromKey (message["key"].toString().toStdString()));
+    else if (type == "midiLearnCancel")
+        processor.midiLearn.cancel();
+    else if (type == "midiForget")
+        processor.midiLearn.forget (gs2::paramFromKey (message["key"].toString().toStdString()));
     else if (type == "undo")
         processor.undoManager.undo();
     else if (type == "redo")
@@ -211,11 +231,15 @@ void UiBridge::sendInit()
     init->setProperty ("values", juce::var (values));
     init->setProperty ("mods", processor.modulation.routingsAsVar());
     init->setProperty ("lfos", processor.modulation.lfoShapesAsVar());
+    init->setProperty ("presets", processor.presets.asVar());
+    init->setProperty ("midiMap", processor.midiLearn.asVar());
 
     for (auto& d : dirty)
         d.store (false, std::memory_order_relaxed);
     sentRoutingsVersion = processor.modulation.routingsVersion.load();
     sentLfoShapesVersion = processor.modulation.lfoShapesVersion.load();
+    sentPresetsVersion = processor.presets.version.load();
+    sentMidiMapVersion = processor.midiLearn.version.load();
 
     emit ("init", juce::var (init));
 }
@@ -255,6 +279,24 @@ void UiBridge::sendLfoShapes()
         return;
     sentLfoShapesVersion = version;
     emit ("lfos", processor.modulation.lfoShapesAsVar());
+}
+
+void UiBridge::sendPresets()
+{
+    const auto version = processor.presets.version.load();
+    if (version == sentPresetsVersion)
+        return;
+    sentPresetsVersion = version;
+    emit ("presets", processor.presets.asVar());
+}
+
+void UiBridge::sendMidiMap()
+{
+    const auto version = processor.midiLearn.version.load();
+    if (version == sentMidiMapVersion)
+        return;
+    sentMidiMapVersion = version;
+    emit ("midiMap", processor.midiLearn.asVar());
 }
 
 void UiBridge::sendFrame()
@@ -306,5 +348,7 @@ void UiBridge::tick()
     sendDirtyValues();
     sendRoutings();
     sendLfoShapes();
+    sendPresets();
+    sendMidiMap();
     sendFrame();
 }

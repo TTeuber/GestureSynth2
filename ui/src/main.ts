@@ -52,6 +52,10 @@ async function main(): Promise<void> {
       else store.undo();
       return true;
     }
+    if (e.key === "Escape" && store.midiLearning) {
+      store.midiLearnCancel();
+      return true;
+    }
     if (e.key === "Escape" && ui.selectedSource) {
       ui.selectedSource = null;
       ui.hoverSource = null;

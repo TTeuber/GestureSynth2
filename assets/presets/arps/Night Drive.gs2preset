@@ -1,0 +1,172 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Night Drive",
+ "category": "arps",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.2,
+  "arpOn": 1,
+  "arpMode": 2,
+  "arpOctaves": 2,
+  "arpRate": 3,
+  "arpGate": 0.45,
+  "arpSwing": 0.08,
+  "oscShape": 0,
+  "cutoff": 900,
+  "reso": 0.4,
+  "env2Attack": 0.001,
+  "env2Decay": 0.18,
+  "env2Sustain": 0.1,
+  "env1Attack": 0.001,
+  "env1Decay": 0.3,
+  "env1Sustain": 0.4,
+  "env1Release": 0.15,
+  "lfo4Rate": 0.05,
+  "lfo4Global": 1,
+  "delayOn": 1,
+  "delaySync": 1,
+  "delayDiv": 11,
+  "delayMix": 0.3,
+  "delayFeedback": 0.45,
+  "delayPingPong": 1,
+  "master": -4
+ },
+ "mods": [
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.35
+  },
+  {
+   "src": "lfo4",
+   "dst": "cutoff",
+   "depth": 0.15
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ],
+ "lfos": [
+  [
+   [
+    0,
+    0,
+    0.45
+   ],
+   [
+    0.25,
+    1,
+    -0.45
+   ],
+   [
+    0.5,
+    0,
+    0.45
+   ],
+   [
+    0.75,
+    -1,
+    -0.45
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0.25,
+    1,
+    0
+   ],
+   [
+    0.75,
+    -1,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0.5,
+    1,
+    0
+   ],
+   [
+    0.5,
+    -1,
+    0
+   ],
+   [
+    1,
+    -1,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0.25,
+    1,
+    0
+   ],
+   [
+    0.75,
+    -1,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ]
+ ]
+}

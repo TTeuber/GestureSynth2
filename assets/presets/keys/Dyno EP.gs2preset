@@ -1,0 +1,171 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Dyno EP",
+ "category": "keys",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.18,
+  "oscShape": 0.8,
+  "oscPw": 0.5,
+  "oscLevel": 0.6,
+  "subLevel": 0.45,
+  "subShape": 0.0,
+  "cutoff": 1400,
+  "reso": 0.2,
+  "filterKey": 0.6,
+  "env1Attack": 0.002,
+  "env1Decay": 2.2,
+  "env1Sustain": 0.15,
+  "env1Release": 0.35,
+  "env1DecayCurve": 0.7,
+  "env2Attack": 0.001,
+  "env2Decay": 0.35,
+  "env2Sustain": 0.1,
+  "env2Release": 0.3,
+  "lfo3Rate": 4.5,
+  "lfo3Global": 1,
+  "chorusRate": 0.8,
+  "chorusDepth": 0.4,
+  "chorusMix": 0.4,
+  "ampVel": 0.8,
+  "velCurve": 0.2
+ },
+ "mods": [
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "velocity",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "lfo3",
+   "dst": "pan",
+   "depth": 0.35
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ],
+ "lfos": [
+  [
+   [
+    0,
+    0,
+    0.45
+   ],
+   [
+    0.25,
+    1,
+    -0.45
+   ],
+   [
+    0.5,
+    0,
+    0.45
+   ],
+   [
+    0.75,
+    -1,
+    -0.45
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0.25,
+    1,
+    0
+   ],
+   [
+    0.75,
+    -1,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    0,
+    0.45
+   ],
+   [
+    0.25,
+    1,
+    -0.45
+   ],
+   [
+    0.5,
+    0,
+    0.45
+   ],
+   [
+    0.75,
+    -1,
+    -0.45
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    1,
+    -1,
+    0
+   ]
+  ]
+ ]
+}

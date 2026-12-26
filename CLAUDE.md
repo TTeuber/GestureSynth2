@@ -23,6 +23,14 @@ cmake/, JUCE/, modules/clap-juce-extensions/   Submodules. Don't edit them.
 - Parameter keys are saved in user presets. **Never rename or remove a key once released.** Add new ones and keep stateVersion migrations in `PluginProcessor::setStateInformation`.
 - The value maths (`toPlain`/`toNorm`, `bendCurve`, formatting) is duplicated in `ui/src/model/params.ts` and must match the C++ exactly.
 
+## Presets and MIDI learn
+
+- A preset is JSON (`.gs2preset`, see `source/plugin/Presets.h`). It stores plain values by parameter key, plus routings and LFO shapes. Missing keys load as defaults, and user presets store every key.
+- Factory presets are in `assets/presets/<category>/`, embedded through Pamplejuce's `Assets` target. `PresetTests` rejects unknown keys, out-of-range values and levels that are too quiet or too loud. The browser mock loads the same files.
+- Every factory preset maps the macros the same way: m1 tone (cutoff), m2 motion (vibrato), m3 space (reverb and delay mix), m4 grit (drive and resonance). Keep new factory presets consistent.
+- User presets live in `PresetManager::userFolder()`. `GS2_PRESET_DIR` overrides it, and the tests use that.
+- MIDI learn (`MidiLearn.h`): the audio thread queues controller moves, and a 60 Hz timer on the processor applies them on the message thread. The CC map is saved in the plugin state but not in presets.
+
 ## Real-time rules (audio thread)
 
 - No allocation, locks, logging or system calls in `Engine::render` or `processBlock`. Size every buffer in `prepare()`.
@@ -38,7 +46,7 @@ cmake/, JUCE/, modules/clap-juce-extensions/   Submodules. Don't edit them.
 - One `<canvas>` and a retained node tree (`ui/src/ui/core`). Coordinates are in a 1600×1000 reference space, scaled uniformly.
 - `Store` holds parameter, modulation and LFO state, plus the latest telemetry `Frame`. Controls read from it each frame.
 - `Backend` is either the JUCE bridge (`window.__JUCE__`) or `MockBackend`. The mock is used automatically in a normal browser.
-- Messages: the UI sends `{t: ...}` objects on event `gs`; C++ answers with `init`/`values`/`mods`/`lfos`/`frame`. Their types are in `ui/src/model/types.ts`, and the handler is `UiBridge::handleMessage`.
+- Messages: the UI sends `{t: ...}` objects on event `gs`; C++ answers with `init`/`values`/`mods`/`lfos`/`presets`/`midiMap`/`frame`. Their types are in `ui/src/model/types.ts`, and the handler is `UiBridge::handleMessage`.
 - Telemetry `frame` is a base64 `Float32Array`. Its layout is sent in `init.frameLayout` (see `UiBridge.cpp`).
 
 ### Design language (easy to restyle)

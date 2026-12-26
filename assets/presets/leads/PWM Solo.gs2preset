@@ -1,0 +1,85 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "PWM Solo",
+ "category": "leads",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.15,
+  "voiceMode": 2,
+  "glide": 70,
+  "oscShape": 1,
+  "oscPw": 0.6,
+  "lfo1Rate": 0.45,
+  "cutoff": 2600,
+  "reso": 0.25,
+  "env2Attack": 0.01,
+  "env2Decay": 0.5,
+  "env2Sustain": 0.4,
+  "vibRate": 5.2,
+  "vibDelay": 0.5,
+  "vibDepth": 10,
+  "env1Attack": 0.005,
+  "env1Decay": 0.8,
+  "env1Sustain": 0.85,
+  "env1Release": 0.25,
+  "delayOn": 1,
+  "delaySync": 1,
+  "delayDiv": 7,
+  "delayMix": 0.18,
+  "delayFeedback": 0.35,
+  "master": -3
+ },
+ "mods": [
+  {
+   "src": "lfo1",
+   "dst": "oscPw",
+   "depth": 0.25
+  },
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.22
+  },
+  {
+   "src": "modwheel",
+   "dst": "vibDepth",
+   "depth": 0.3
+  },
+  {
+   "src": "pressure",
+   "dst": "cutoff",
+   "depth": 0.2
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

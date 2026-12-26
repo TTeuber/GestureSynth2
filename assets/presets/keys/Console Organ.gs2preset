@@ -1,0 +1,60 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Console Organ",
+ "category": "keys",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.18,
+  "oscShape": 1,
+  "oscPw": 0.5,
+  "subLevel": 0.6,
+  "cutoff": 4200,
+  "reso": 0.0,
+  "filterKey": 0.5,
+  "drift": 0.1,
+  "env1Attack": 0.003,
+  "env1Decay": 0.1,
+  "env1Sustain": 1.0,
+  "env1Release": 0.05,
+  "vibDepth": 8,
+  "vibRate": 6.2,
+  "chorusDepth": 0.8,
+  "chorusRate": 0.9,
+  "chorusMix": 0.5,
+  "ampVel": 0.1,
+  "master": -11
+ },
+ "mods": [
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

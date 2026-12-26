@@ -1,11 +1,13 @@
 #pragma once
 
+#include "MidiLearn.h"
 #include "ModulationState.h"
+#include "Presets.h"
 #include "engine/Engine.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-class PluginProcessor final : public juce::AudioProcessor
+class PluginProcessor final : public juce::AudioProcessor, private juce::Timer
 {
 public:
     PluginProcessor();
@@ -44,6 +46,11 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     gs2::Engine engine;
     gs2::ModulationState modulation;
+    gs2::PresetManager presets { *this };
+    gs2::MidiLearn midiLearn;
+
+    // Applies queued MIDI-learn controller moves (message thread; also called by the timer)
+    void applyMidiLearn();
 
     // Editor size in physical pixels, remembered with the plugin state
     int editorWidth = 1200;
@@ -57,6 +64,7 @@ private:
     };
 
     void handleMidi (const juce::MidiMessage& message);
+    void timerCallback() override { applyMidiLearn(); }
     void drainUiMidi (juce::MidiBuffer& midi);
 
     std::array<juce::RangedAudioParameter*, gs2::kNumParams> parameters {};

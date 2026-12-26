@@ -1,0 +1,72 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Whistle Sub",
+ "category": "leads",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.25,
+  "voiceMode": 2,
+  "glide": 90,
+  "oscRange": 3,
+  "oscShape": 1,
+  "oscPw": 0.5,
+  "oscLevel": 0.12,
+  "subLevel": 0.9,
+  "subShape": 0.2,
+  "noiseLevel": 0.05,
+  "noiseTone": 0.8,
+  "cutoff": 3000,
+  "reso": 0.2,
+  "vibDepth": 12,
+  "vibRate": 5.6,
+  "vibDelay": 0.3,
+  "env1Attack": 0.03,
+  "env1Sustain": 0.9,
+  "env1Release": 0.3,
+  "chorusMix": 0.3,
+  "delayOn": 1,
+  "delaySync": 1,
+  "delayDiv": 8,
+  "delayMix": 0.2,
+  "reverbSize": 0.6,
+  "master": 1.5
+ },
+ "mods": [
+  {
+   "src": "modwheel",
+   "dst": "vibDepth",
+   "depth": 0.3
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

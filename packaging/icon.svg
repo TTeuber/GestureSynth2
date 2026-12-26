@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Gesture Synth 2 icon. Colours are the "panel" palette from ui/src/theme/tokens.ts:
+       warm dark field, a vermilion envelope with bone handles, and the four
+       modulation source families (env, lfo, perf, macro) as pins.
+       After editing, render packaging/icon.png at 1024 x 1024 with a transparent
+       background (any SVG renderer, e.g. rsvg-convert -w 1024 icon.svg -o icon.png). -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#1b1612"/>
+  <path d="M 214 704 Q 262 330 352 302 Q 402 512 566 524 L 690 524 Q 724 690 826 704 Z" fill="#de6b53" fill-opacity="0.24"/>
+  <path d="M 214 704 Q 262 330 352 302 Q 402 512 566 524 L 690 524 Q 724 690 826 704" fill="none" stroke="#de6b53" stroke-width="26" stroke-linejoin="miter" stroke-linecap="butt"/>
+  <rect x="322" y="272" width="60" height="60" fill="#c7bca8"/>
+  <rect x="536" y="494" width="60" height="60" fill="#c7bca8"/>
+  <rect x="796" y="674" width="60" height="60" fill="#c7bca8"/>
+  <rect x="214" y="776" width="44" height="44" fill="#de6b53"/>
+  <rect x="278" y="776" width="44" height="44" fill="#46a0b5"/>
+  <rect x="342" y="776" width="44" height="44" fill="#77a061"/>
+  <rect x="406" y="776" width="44" height="44" fill="#a280c8"/>
+</svg>

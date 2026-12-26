@@ -8,6 +8,8 @@ namespace
     const juce::Identifier kStateVersion { "stateVersion" };
     const juce::Identifier kEditorWidth { "editorWidth" };
     const juce::Identifier kEditorHeight { "editorHeight" };
+    const juce::Identifier kPresetId { "presetId" };
+    const juce::Identifier kPresetName { "presetName" };
     constexpr int kCurrentStateVersion = 1;
 } // namespace
 
@@ -26,6 +28,16 @@ PluginProcessor::PluginProcessor()
     }
     engine.setParameterSources (sources);
     modulation.attach();
+    startTimerHz (60);
+}
+
+void PluginProcessor::applyMidiLearn()
+{
+    midiLearn.drain ([this] (gs2::P p, float norm) {
+        auto* param = this->param (p);
+        if (std::abs (param->getValue() - norm) > 1.0e-6f)
+            param->setValueNotifyingHost (norm);
+    });
 }
 
 PluginProcessor::~PluginProcessor() = default;
@@ -78,6 +90,8 @@ void PluginProcessor::drainUiMidi (juce::MidiBuffer& midi)
 void PluginProcessor::handleMidi (const juce::MidiMessage& m)
 {
     const int ch = m.getChannel();
+    if (m.isController())
+        midiLearn.handleController (m.getControllerNumber(), m.getControllerValue());
     if (m.isNoteOn())
         engine.noteOn (ch, m.getNoteNumber(), m.getFloatVelocity());
     else if (m.isNoteOff())
@@ -154,6 +168,10 @@ void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
     state.setProperty (kStateVersion, kCurrentStateVersion, nullptr);
     state.setProperty (kEditorWidth, editorWidth, nullptr);
     state.setProperty (kEditorHeight, editorHeight, nullptr);
+    state.setProperty (kPresetId, presets.getCurrentId(), nullptr);
+    state.setProperty (kPresetName, presets.getCurrentName(), nullptr);
+    state.removeChild (state.getChildWithName (gs2::MidiLearn::treeType), nullptr);
+    state.appendChild (midiLearn.toTree(), nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
@@ -165,10 +183,15 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
         return;
 
     auto tree = juce::ValueTree::fromXml (*xml);
+    // The controller map isn't part of the parameter tree
+    const auto learnTree = tree.getChildWithName (gs2::MidiLearn::treeType);
+    midiLearn.fromTree (learnTree);
+    tree.removeChild (learnTree, nullptr);
     editorWidth = juce::jlimit (400, 4000, static_cast<int> (tree.getProperty (kEditorWidth, editorWidth)));
     editorHeight = juce::jlimit (250, 2500, static_cast<int> (tree.getProperty (kEditorHeight, editorHeight)));
     apvts.replaceState (tree);
     modulation.attach();
+    presets.setCurrent (tree.getProperty (kPresetId, {}).toString(), tree.getProperty (kPresetName, "init").toString());
     undoManager.clearUndoHistory();
 }
 

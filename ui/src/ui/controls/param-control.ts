@@ -136,6 +136,12 @@ export abstract class ParamControl extends Node {
       if (this.showRails) this.drawRails(g);
       this.drawDropHint(g);
     });
+    // Waiting for a MIDI controller: accent underline (the accent marks what is being edited)
+    const learning = this.store.midiLearning;
+    if (learning !== null && (learning === this.yKey || learning === this.xKey)) {
+      const b = this.body();
+      g.fill(new Rect(b.x, b.b + 6, b.w, metrics.stroke), theme().accent);
+    }
   }
 
   touchedBy(source: string): boolean {
@@ -408,6 +414,9 @@ export abstract class ParamControl extends Node {
       const prefix = keys.length > 1 ? `${s.label}: ` : "";
       items.push({ label: `${prefix}type a value`, action: () => this.beginTextEdit(key), gap: items.length > 0 });
       items.push({ label: `${prefix}reset`, action: () => this.store.resetToDefault(key) });
+      const cc = this.store.ccFor(key);
+      if (cc !== null) items.push({ label: `${prefix}forget midi cc ${cc}`, action: () => this.store.midiForget(key) });
+      else items.push({ label: `${prefix}midi learn`, action: () => this.store.midiLearn(key) });
       for (const r of this.store.routingsTo(key)) {
         const hue = sourceHue(r.src).base;
         const name = this.store.sourceSpec(r.src)?.label ?? r.src;

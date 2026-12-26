@@ -1,0 +1,83 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Screamer",
+ "category": "leads",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.12,
+  "voiceMode": 2,
+  "glide": 40,
+  "oscShape": 0,
+  "uniVoices": 3,
+  "uniDetune": 16,
+  "uniSpread": 0.45,
+  "cutoff": 3200,
+  "reso": 0.55,
+  "drive": 0.85,
+  "env2Decay": 0.3,
+  "env2Sustain": 0.5,
+  "env1Attack": 0.004,
+  "env1Sustain": 0.9,
+  "env1Release": 0.2,
+  "chorusOn": 0,
+  "master": 1.5,
+  "delayOn": 1,
+  "delaySync": 1,
+  "delayDiv": 11,
+  "delayMix": 0.2,
+  "delayFeedback": 0.4
+ },
+ "mods": [
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.15
+  },
+  {
+   "src": "modwheel",
+   "dst": "reso",
+   "depth": 0.25
+  },
+  {
+   "src": "pressure",
+   "dst": "cutoff",
+   "depth": 0.2
+  },
+  {
+   "src": "modwheel",
+   "dst": "vibDepth",
+   "depth": 0.25
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

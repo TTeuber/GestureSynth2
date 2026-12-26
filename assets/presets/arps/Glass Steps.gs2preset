@@ -1,0 +1,61 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Glass Steps",
+ "category": "arps",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.3,
+  "arpOn": 1,
+  "arpMode": 5,
+  "arpOctaves": 3,
+  "arpRate": 2,
+  "arpGate": 0.5,
+  "oscShape": 1,
+  "oscPw": 0.7,
+  "cutoff": 3000,
+  "reso": 0.3,
+  "env1Attack": 0.001,
+  "env1Decay": 0.4,
+  "env1Sustain": 0.0,
+  "env1Release": 0.5,
+  "delayOn": 1,
+  "delaySync": 1,
+  "delayDiv": 8,
+  "delayMix": 0.3,
+  "reverbSize": 0.8,
+  "master": -4
+ },
+ "mods": [
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Bounce",
+ "category": "arps",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.1,
+  "arpOn": 1,
+  "arpMode": 4,
+  "arpOctaves": 2,
+  "arpRate": 3,
+  "arpGate": 0.3,
+  "oscShape": 1,
+  "oscLevel": 0.5,
+  "subLevel": 0.8,
+  "subShape": 0.0,
+  "cutoff": 700,
+  "reso": 0.5,
+  "drive": 0.4,
+  "env1Attack": 0.001,
+  "env1Decay": 0.2,
+  "env1Sustain": 0.3,
+  "env1Release": 0.1,
+  "env2Attack": 0.001,
+  "env2Decay": 0.1,
+  "env2Sustain": 0.0,
+  "chorusOn": 0,
+  "master": -4.5
+ },
+ "mods": [
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.4
+  },
+  {
+   "src": "random",
+   "dst": "cutoff",
+   "depth": 0.15
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

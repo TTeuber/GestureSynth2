@@ -5,7 +5,7 @@
 import type { Backend } from "../bridge/backend";
 import { decodeFrame, type Frame } from "./frame";
 import { clamp, defaultNorm, snapNorm, toNorm, toPlain } from "./params";
-import type { FrameLayout, LfoPoint, ParamSpec, Routing, SourceSpec } from "./types";
+import type { FrameLayout, LfoPoint, MidiMapPayload, ParamSpec, PresetInfo, PresetsPayload, Routing, SourceSpec } from "./types";
 
 export class Store {
   ready = false;
@@ -17,6 +17,14 @@ export class Store {
   mods: Routing[] = [];
   lfos: LfoPoint[][] = [];
   frame: Frame | null = null;
+  presets: PresetInfo[] = [];
+  currentPreset = { id: "", name: "init" };
+  /** The patch was edited here since the preset was loaded or saved */
+  presetModified = false;
+  /** Parameter waiting for a MIDI controller to be moved, if any */
+  midiLearning: string | null = null;
+  /** Controller number -> parameter key */
+  midiMap: Record<string, string> = {};
 
   private bySpecKey = new Map<string, ParamSpec>();
   private bySourceKey = new Map<string, number>();
@@ -40,6 +48,8 @@ export class Store {
       for (const s of this.specs) this.values[s.index] = init.values[s.key] ?? defaultNorm(s);
       this.mods = init.mods;
       this.lfos = init.lfos;
+      if (init.presets) this.applyPresets(init.presets);
+      if (init.midiMap) this.applyMidiMap(init.midiMap);
       this.ready = true;
       this.notify();
     });
@@ -58,6 +68,14 @@ export class Store {
     backend.on("lfos", (lfos) => {
       if (this.lfoGestureActive) return;
       this.lfos = lfos;
+      this.notify();
+    });
+    backend.on("presets", (p) => {
+      this.applyPresets(p);
+      this.notify();
+    });
+    backend.on("midiMap", (m) => {
+      this.applyMidiMap(m);
       this.notify();
     });
     backend.on("frame", (b64) => {
@@ -143,6 +161,7 @@ export class Store {
     if (standalone) this.beginGesture(key);
     if (v !== this.values[s.index]) {
       this.values[s.index] = v;
+      this.edited();
       this.backend.send({ t: "set", key, v });
       this.notify();
     }
@@ -208,12 +227,14 @@ export class Store {
       if (this.mods.length >= 64) return;
       this.mods = [...this.mods, { src, dst, depth, bipolar: this.sourceSpec(src)?.bipolar ?? false, bypass: false }];
     }
+    this.edited();
     this.backend.send({ t: "mod", op: "depth", src, dst, depth });
     this.notify();
   }
 
   removeMod(src: string, dst: string): void {
     this.mods = this.mods.filter((r) => !(r.src === src && r.dst === dst));
+    this.edited();
     this.backend.send({ t: "mod", op: "remove", src, dst });
     this.notify();
   }
@@ -223,6 +244,7 @@ export class Store {
     if (!r) return;
     if (op === "bipolar") r.bipolar = value;
     else r.bypass = value;
+    this.edited();
     this.backend.send({ t: "mod", op, src, dst, value });
     this.notify();
   }
@@ -239,7 +261,84 @@ export class Store {
 
   setLfoShape(lfo: number, points: LfoPoint[], newTransaction: boolean): void {
     this.lfos = this.lfos.map((p, i) => (i === lfo ? points : p));
+    this.edited();
     this.backend.send({ t: "lfoShape", lfo, points, newTransaction });
+    this.notify();
+  }
+
+  // --- Presets ----------------------------------------------------------------
+
+  private applyPresets(p: PresetsPayload): void {
+    this.presets = p.list;
+    if (p.current.id !== this.currentPreset.id || p.current.name !== this.currentPreset.name) this.presetModified = false;
+    this.currentPreset = p.current;
+  }
+
+  private edited(): void {
+    this.presetModified = true;
+  }
+
+  loadPreset(id: string): void {
+    this.presetModified = false;
+    this.backend.send({ t: "loadPreset", id });
+  }
+
+  initPreset(): void {
+    this.presetModified = false;
+    this.backend.send({ t: "initPreset" });
+  }
+
+  savePreset(name: string): void {
+    if (!name.trim()) return;
+    this.presetModified = false;
+    this.backend.send({ t: "savePreset", name: name.trim() });
+  }
+
+  deletePreset(id: string): void {
+    this.backend.send({ t: "deletePreset", id });
+  }
+
+  revealPresets(): void {
+    this.backend.send({ t: "revealPresets" });
+  }
+
+  /** Load the next (+1) or previous (-1) preset in the list */
+  stepPreset(dir: 1 | -1): void {
+    const n = this.presets.length;
+    if (!n) return;
+    const i = this.presets.findIndex((p) => p.id === this.currentPreset.id);
+    const next = i < 0 ? (dir > 0 ? 0 : n - 1) : (i + dir + n) % n;
+    this.loadPreset(this.presets[next].id);
+  }
+
+  // --- MIDI learn ---------------------------------------------------------------
+
+  private applyMidiMap(m: MidiMapPayload): void {
+    this.midiLearning = m.learning;
+    this.midiMap = m.map;
+  }
+
+  /** Controller mapped to a parameter, or null */
+  ccFor(key: string): number | null {
+    const cc = Object.keys(this.midiMap).find((c) => this.midiMap[c] === key);
+    return cc === undefined ? null : Number(cc);
+  }
+
+  midiLearn(key: string): void {
+    this.midiLearning = key;
+    this.backend.send({ t: "midiLearn", key });
+    this.notify();
+  }
+
+  midiLearnCancel(): void {
+    this.midiLearning = null;
+    this.backend.send({ t: "midiLearnCancel" });
+    this.notify();
+  }
+
+  midiForget(key: string): void {
+    for (const cc of Object.keys(this.midiMap)) if (this.midiMap[cc] === key) delete this.midiMap[cc];
+    this.backend.send({ t: "midiForget", key });
     this.notify();
   }
 

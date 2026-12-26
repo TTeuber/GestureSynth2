@@ -1,0 +1,71 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Retro Piano",
+ "category": "keys",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.2,
+  "oscShape": 0.3,
+  "uniVoices": 2,
+  "uniDetune": 6,
+  "uniSpread": 0.3,
+  "cutoff": 1800,
+  "reso": 0.05,
+  "filterKey": 0.7,
+  "env1Attack": 0.001,
+  "env1Decay": 3.5,
+  "env1Sustain": 0.0,
+  "env1Release": 0.4,
+  "env1DecayCurve": 0.8,
+  "env2Attack": 0.001,
+  "env2Decay": 0.8,
+  "env2Sustain": 0.05,
+  "ampVel": 0.85,
+  "chorusMix": 0.3,
+  "reverbSize": 0.5,
+  "master": 1
+ },
+ "mods": [
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "velocity",
+   "dst": "cutoff",
+   "depth": 0.25
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

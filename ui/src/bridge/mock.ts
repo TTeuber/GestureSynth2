@@ -4,11 +4,19 @@
 // have it play a looping chord.
 
 import specJson from "../mock/spec.json";
-import { bendCurve, defaultNorm, toPlain } from "../model/params";
-import type { BackendEvents, FrameLayout, LfoPoint, ParamSpec, Routing, SourceSpec, UiMessage } from "../model/types";
+import { bendCurve, clamp, defaultNorm, snapNorm, toNorm, toPlain } from "../model/params";
+import type { BackendEvents, FrameLayout, LfoPoint, ParamSpec, PresetFile, PresetInfo, Routing, SourceSpec, UiMessage } from "../model/types";
 import type { Backend, EventName } from "./backend";
 
 const specs = specJson as ParamSpec[];
+
+// The plugin's factory presets, read straight from the repo
+const factoryFiles = import.meta.glob("../../../assets/presets/*/*.gs2preset", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const categoryOrder = ["templates", "pads", "keys", "bass", "leads", "plucks", "arps", "fx", "user"];
+const factoryPresets: PresetFile[] = Object.values(factoryFiles)
+  .map((text) => JSON.parse(text) as PresetFile)
+  .sort((a, b) => categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) || a.name.localeCompare(b.name));
+const kUserPresetsKey = "gs2.mockUserPresets";
 const sources: SourceSpec[] = [
   ["env1", "env 1", false, true],
   ["env2", "env 2", false, true],
@@ -135,6 +143,47 @@ export class MockBackend implements Backend {
       case "midi":
         this.handleMidi(m.bytes);
         break;
+      case "midiLearn":
+        this.learning = m.key;
+        this.emitMidiMap();
+        break;
+      case "midiLearnCancel":
+        this.learning = null;
+        this.emitMidiMap();
+        break;
+      case "midiForget":
+        for (const cc of Object.keys(this.midiMap)) if (this.midiMap[cc] === m.key) delete this.midiMap[cc];
+        this.emitMidiMap();
+        break;
+      case "loadPreset": {
+        const preset = m.id.startsWith("factory/") ? factoryPresets.find((p) => `factory/${p.name}` === m.id) : this.userPresets()[m.id.slice(5)];
+        if (preset) {
+          this.applyPreset(preset);
+          this.current = { id: m.id, name: preset.name };
+          this.emitPresets();
+        }
+        break;
+      }
+      case "initPreset":
+        this.applyPreset({ name: "init", category: "templates" });
+        this.current = { id: "", name: "init" };
+        this.emitPresets();
+        break;
+      case "savePreset": {
+        const user = this.userPresets();
+        user[m.name] = this.capturePreset(m.name);
+        this.storeUserPresets(user);
+        this.current = { id: `user/${m.name}`, name: m.name };
+        this.emitPresets();
+        break;
+      }
+      case "deletePreset": {
+        const user = this.userPresets();
+        delete user[m.id.slice(5)];
+        this.storeUserPresets(user);
+        this.emitPresets();
+        break;
+      }
       default:
         break;
     }
@@ -150,10 +199,101 @@ export class MockBackend implements Backend {
     for (const h of this.handlers.get(event) ?? []) h(payload);
   }
 
+  // --- Presets (user presets live in localStorage) ---------------------------------------
+
+  private current = { id: "", name: "init" };
+
+  // --- MIDI learn (the on-screen mod wheel stands in for a hardware controller) ---------
+
+  private learning: string | null = null;
+  private midiMap: Record<string, string> = {};
+
+  private emitMidiMap(): void {
+    this.emit("midiMap", { learning: this.learning, map: { ...this.midiMap } });
+  }
+
+  private learnController(cc: number, value: number): void {
+    if (cc >= 120) return;
+    if (this.learning) {
+      for (const c of Object.keys(this.midiMap)) if (this.midiMap[c] === this.learning) delete this.midiMap[c];
+      this.midiMap[String(cc)] = this.learning;
+      this.learning = null;
+      this.emitMidiMap();
+    }
+    const key = this.midiMap[String(cc)];
+    const s = key ? specs.find((p) => p.key === key) : undefined;
+    if (s) {
+      this.values[s.index] = snapNorm(s, value / 127);
+      this.emit("values", { [s.key]: this.values[s.index] });
+    }
+  }
+
+  private userPresets(): Record<string, PresetFile> {
+    try {
+      return JSON.parse(localStorage.getItem(kUserPresetsKey) ?? "{}") as Record<string, PresetFile>;
+    } catch {
+      return {};
+    }
+  }
+
+  private storeUserPresets(user: Record<string, PresetFile>): void {
+    try {
+      localStorage.setItem(kUserPresetsKey, JSON.stringify(user));
+    } catch {
+      // storage may be unavailable
+    }
+  }
+
+  private presetList(): PresetInfo[] {
+    const factory = factoryPresets.map((p) => ({ id: `factory/${p.name}`, name: p.name, category: p.category, factory: true }));
+    const user = Object.keys(this.userPresets())
+      .sort((a, b) => a.localeCompare(b))
+      .map((name) => ({ id: `user/${name}`, name, category: "user", factory: false }));
+    return [...factory, ...user];
+  }
+
+  private emitPresets(): void {
+    this.emit("presets", { list: this.presetList(), current: { ...this.current } });
+  }
+
+  private applyPreset(p: PresetFile): void {
+    const changed: Record<string, number> = {};
+    for (const s of specs) {
+      const plain = p.params?.[s.key] ?? s.def;
+      const v = snapNorm(s, clamp(toNorm(s, plain), 0, 1));
+      this.values[s.index] = v;
+      changed[s.key] = v;
+    }
+    this.mods = (p.mods ?? [])
+      .filter((r) => sources.some((s) => s.key === r.src) && specs.some((s) => s.key === r.dst && s.mod !== "none"))
+      .map((r) => ({ src: r.src, dst: r.dst, depth: r.depth, bipolar: r.bipolar ?? sources.find((s) => s.key === r.src)!.bipolar, bypass: r.bypass ?? false }));
+    this.lfos = defaultShapes.map((d, i) => (p.lfos?.[i]?.length ? p.lfos[i] : d).map((pt) => [...pt] as LfoPoint));
+    this.emit("values", changed);
+    this.emit("mods", this.mods.map((r) => ({ ...r })));
+    this.emit("lfos", this.lfos);
+  }
+
+  private capturePreset(name: string): PresetFile {
+    const params: Record<string, number> = {};
+    for (const s of specs) params[s.key] = toPlain(s, this.values[s.index]);
+    return { format: "gesture-synth-2-preset", version: 1, name, category: "user", params, mods: this.mods.map((r) => ({ ...r })), lfos: this.lfos };
+  }
+
   private initPayload(): BackendEvents["init"] {
     const values: Record<string, number> = {};
     specs.forEach((s) => (values[s.key] = this.values[s.index]));
-    return { product: "Gesture Synth 2", version: "mock", params: specs, sources, frameLayout: layout, values, mods: this.mods, lfos: this.lfos };
+    return {
+      product: "Gesture Synth 2",
+      version: "mock",
+      params: specs,
+      sources,
+      frameLayout: layout,
+      values,
+      mods: this.mods,
+      lfos: this.lfos,
+      presets: { list: this.presetList(), current: { ...this.current } },
+      midiMap: { learning: this.learning, map: { ...this.midiMap } },
+    };
   }
 
   private handleMod(m: Extract<UiMessage, { t: "mod" }>): void {
@@ -179,7 +319,10 @@ export class MockBackend implements Backend {
     const status = bytes[0] & 0xf0;
     if (status === 0x90 && bytes[2] > 0) this.noteOn(bytes[1], bytes[2] / 127);
     else if (status === 0x80 || (status === 0x90 && bytes[2] === 0)) this.noteOff(bytes[1]);
-    else if (status === 0xb0 && bytes[1] === 1) this.modWheel = bytes[2] / 127;
+    else if (status === 0xb0) {
+      if (bytes[1] === 1) this.modWheel = bytes[2] / 127;
+      this.learnController(bytes[1], bytes[2]);
+    }
     else if (status === 0xe0) this.pitchBend = ((bytes[2] << 7) + bytes[1] - 8192) / 8192;
   }
 

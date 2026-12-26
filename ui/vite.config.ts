@@ -11,5 +11,6 @@ export default defineConfig({
     cssCodeSplit: false,
     reportCompressedSize: false,
   },
-  server: { port: 5173, strictPort: true },
+  // The browser mock reads the factory presets from ../assets
+  server: { port: 5173, strictPort: true, fs: { allow: [".."] } },
 });

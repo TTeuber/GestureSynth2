@@ -51,6 +51,36 @@ export interface FrameLayout {
   scopeSize: number;
 }
 
+export interface PresetInfo {
+  /** "factory/<name>" or "user/<file name>" */
+  id: string;
+  name: string;
+  category: string;
+  factory: boolean;
+}
+
+export interface PresetsPayload {
+  list: PresetInfo[];
+  current: { id: string; name: string };
+}
+
+/** A .gs2preset file (see source/plugin/Presets.h). Values are plain, not normalised. */
+export interface PresetFile {
+  format?: string;
+  version?: number;
+  name: string;
+  category: string;
+  params?: Record<string, number>;
+  mods?: { src: string; dst: string; depth: number; bipolar?: boolean; bypass?: boolean }[];
+  lfos?: LfoPoint[][];
+}
+
+/** MIDI learn: which parameter is waiting for a controller, and controller number -> parameter key */
+export interface MidiMapPayload {
+  learning: string | null;
+  map: Record<string, string>;
+}
+
 export interface InitPayload {
   product: string;
   version: string;
@@ -60,6 +90,8 @@ export interface InitPayload {
   values: Record<string, number>;
   mods: Routing[];
   lfos: LfoPoint[][];
+  presets?: PresetsPayload;
+  midiMap?: MidiMapPayload;
 }
 
 export type UiMessage =
@@ -73,6 +105,14 @@ export type UiMessage =
   | { t: "mod"; op: "bipolar" | "bypass"; src: string; dst: string; value: boolean }
   | { t: "lfoShape"; lfo: number; points: LfoPoint[]; newTransaction: boolean }
   | { t: "midi"; bytes: number[] }
+  | { t: "loadPreset"; id: string }
+  | { t: "initPreset" }
+  | { t: "savePreset"; name: string }
+  | { t: "deletePreset"; id: string }
+  | { t: "revealPresets" }
+  | { t: "midiLearn"; key: string }
+  | { t: "midiLearnCancel" }
+  | { t: "midiForget"; key: string }
   | { t: "undo" }
   | { t: "redo" }
   | { t: "resize"; w: number; h: number }
@@ -83,5 +123,7 @@ export interface BackendEvents {
   values: Record<string, number>;
   mods: Routing[];
   lfos: LfoPoint[][];
+  presets: PresetsPayload;
+  midiMap: MidiMapPayload;
   frame: string; // base64 packed Float32Array
 }

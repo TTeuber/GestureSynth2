@@ -1,0 +1,87 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Tidal Riser",
+ "category": "fx",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.5,
+  "noiseLevel": 0.6,
+  "noiseTone": 0.6,
+  "oscLevel": 0.4,
+  "uniVoices": 6,
+  "uniDetune": 30,
+  "cutoff": 200,
+  "reso": 0.4,
+  "lfo2Rate": 0.3,
+  "env1Attack": 6,
+  "env1Decay": 1,
+  "env1Sustain": 1,
+  "env1Release": 3,
+  "env2Attack": 8,
+  "env2Decay": 1,
+  "env2Sustain": 1,
+  "env2Release": 3,
+  "env3Attack": 8,
+  "env3Decay": 1,
+  "env3Sustain": 1,
+  "env3Release": 3,
+  "reverbSize": 1.0,
+  "reverbDecay": 12,
+  "delayOn": 1,
+  "delaySync": 1,
+  "delayDiv": 8,
+  "delayMix": 0.3,
+  "delayFeedback": 0.6,
+  "delayWow": 0.6,
+  "ampVel": 0.2,
+  "master": -3
+ },
+ "mods": [
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.6
+  },
+  {
+   "src": "lfo2",
+   "dst": "cutoff",
+   "depth": 0.1
+  },
+  {
+   "src": "env3",
+   "dst": "oscTune",
+   "depth": 0.25
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

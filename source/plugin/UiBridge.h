@@ -7,8 +7,8 @@
 // Connects the web UI to the processor.
 //
 // JS -> C++: every message is a single event "gs" with an object { t: <type>, ... }.
-// C++ -> JS: events "init", "values", "mods", "lfos" and "frame" (telemetry, base64
-// packed floats). See ui/src/bridge for the other side of the protocol.
+// C++ -> JS: events "init", "values", "mods", "lfos", "presets", "midiMap" and "frame"
+// (telemetry, base64 packed floats). See ui/src/bridge for the other side of the protocol.
 class UiBridge final : private juce::AudioProcessorValueTreeState::Listener
 {
 public:
@@ -32,6 +32,8 @@ private:
     void sendDirtyValues();
     void sendRoutings();
     void sendLfoShapes();
+    void sendPresets();
+    void sendMidiMap();
     void sendFrame();
     void emit (const juce::String& eventId, const juce::var& payload);
 
@@ -47,6 +49,8 @@ private:
     std::atomic<bool> anyDirty { false };
     uint32_t sentRoutingsVersion = 0;
     uint32_t sentLfoShapesVersion = 0;
+    uint32_t sentPresetsVersion = 0;
+    uint32_t sentMidiMapVersion = 0;
     uint32_t lastFrameCounter = 0;
 
     std::vector<float> frameBuffer;

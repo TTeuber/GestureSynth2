@@ -1,0 +1,68 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Snap Funk",
+ "category": "plucks",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.08,
+  "oscShape": 0,
+  "cutoff": 450,
+  "reso": 0.55,
+  "drive": 0.5,
+  "polyphony": 6,
+  "env1Attack": 0.001,
+  "env1Decay": 0.25,
+  "env1Sustain": 0.0,
+  "env1Release": 0.08,
+  "env2Attack": 0.001,
+  "env2Decay": 0.12,
+  "env2Sustain": 0.0,
+  "env2DecayCurve": 0.8,
+  "chorusOn": 0,
+  "ampVel": 0.7,
+  "master": -4.5
+ },
+ "mods": [
+  {
+   "src": "env2",
+   "dst": "cutoff",
+   "depth": 0.5
+  },
+  {
+   "src": "velocity",
+   "dst": "cutoff",
+   "depth": 0.2
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ]
+}

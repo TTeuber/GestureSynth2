@@ -8,6 +8,7 @@ import { Node, type PointerInfo } from "../core/node";
 import { root } from "../core/root";
 import { Tile } from "../controls/tile";
 import { ui, type PageKey } from "../state";
+import { PresetBrowser } from "./preset-browser";
 
 export const kPages: { key: PageKey; label: string }[] = [
   { key: "voice", label: "voice" },
@@ -38,6 +39,13 @@ export class TopBand extends Node {
     });
   }
 
+  /** Previous / next arrows and the preset name (which opens the browser) */
+  private presetRects(g: Gfx): { prev: Rect; next: Rect; name: Rect } {
+    const x = 820;
+    const w = Math.max(120, g.measure(ui.store.currentPreset.name.toLowerCase(), "label") + 24);
+    return { prev: new Rect(x - 6, 14, 26, 32), next: new Rect(x + 22, 14, 26, 32), name: new Rect(x + 56, 14, w, 32) };
+  }
+
   private paletteRect(): Rect {
     return new Rect(metrics.refW - metrics.gutter - 40, 14, 40, 32);
   }
@@ -58,14 +66,29 @@ export class TopBand extends Node {
       }
     });
 
-    // Routing view hint, or the patch name
+    // MIDI learn or routing view hint, or the patch name
     const sel = ui.selectedSource;
-    if (sel) {
+    const learning = ui.store.ready ? ui.store.midiLearning : null;
+    if (learning) {
+      g.text(`move a midi control for ${ui.store.spec(learning).name.toLowerCase()} · esc cancels`, 820, 37, { size: "label", color: t.accent });
+    } else if (sel) {
       const hue = sourceHue(sel);
       const name = ui.store.sourceSpec(sel)?.label ?? sel;
       g.text(`${name} · drag a control to set depth · esc ends`, 820, 37, { size: "label", color: hue.lite });
+    } else if (!ui.store.ready) {
+      g.text("connecting…", 820, 37, { size: "label", alpha: metrics.opacity.readout });
     } else {
-      g.text(ui.store.ready ? "init" : "connecting…", 820, 37, { size: "label", alpha: ui.store.ready ? 1 : metrics.opacity.readout });
+      const pr = this.presetRects(g);
+      const ink = t.ink;
+      g.triangle(pr.prev.x + 7, 23, 10, 14, "left", ink, metrics.opacity.readout);
+      g.triangle(pr.next.x + 7, 23, 10, 14, "right", ink, metrics.opacity.readout);
+      const name = ui.store.currentPreset.name.toLowerCase();
+      const open = PresetBrowser.isOpen();
+      g.text(name, pr.name.x, 37, { size: "label" });
+      const nw = g.measure(name, "label");
+      if (open) g.fill(new Rect(pr.name.x, 44, nw, metrics.stroke), t.panel.base);
+      // Edited since loaded: a small mark after the name
+      if (ui.store.presetModified) g.dot(pr.name.x + nw + 10, 31, 3, ink, metrics.opacity.readout);
     }
 
     this.drawScope(g, new Rect(1250, 12, 190, 36));
@@ -115,8 +138,16 @@ export class TopBand extends Node {
     const tabs = this.tabRects(g);
     const i = tabs.findIndex((r) => r.contains(e));
     if (i >= 0) {
+      PresetBrowser.close();
       this.onPage(kPages[i].key);
       return false;
+    }
+    if (ui.store.ready && !ui.selectedSource) {
+      const pr = this.presetRects(g);
+      if (pr.prev.contains(e)) ui.store.stepPreset(-1);
+      else if (pr.next.contains(e)) ui.store.stepPreset(1);
+      else if (pr.name.contains(e)) PresetBrowser.toggle();
+      root().invalidate();
     }
     if (this.paletteRect().expand(6).contains(e)) {
       const idx = palettes.findIndex((p) => p.key === theme().key);

@@ -1,0 +1,157 @@
+{
+ "format": "gesture-synth-2-preset",
+ "version": 1,
+ "name": "Toy Chime",
+ "category": "plucks",
+ "params": {
+  "reverbOn": 1,
+  "reverbMix": 0.25,
+  "oscRange": 3,
+  "oscShape": 0.6,
+  "oscPw": 0.75,
+  "subLevel": 0.5,
+  "subShape": 0.0,
+  "subOctave": 1,
+  "cutoff": 5000,
+  "reso": 0.2,
+  "lfo3Rate": 7,
+  "env1Attack": 0.001,
+  "env1Decay": 0.6,
+  "env1Sustain": 0.0,
+  "env1Release": 0.6,
+  "delayOn": 1,
+  "delaySync": 1,
+  "delayDiv": 10,
+  "delayMix": 0.28,
+  "delayFeedback": 0.35,
+  "delayPingPong": 1,
+  "ampVel": 0.6
+ },
+ "mods": [
+  {
+   "src": "lfo3",
+   "dst": "oscFine",
+   "depth": 0.05
+  },
+  {
+   "src": "macro1",
+   "dst": "cutoff",
+   "depth": 0.3
+  },
+  {
+   "src": "macro2",
+   "dst": "vibDepth",
+   "depth": 0.2
+  },
+  {
+   "src": "macro3",
+   "dst": "reverbMix",
+   "depth": 0.35
+  },
+  {
+   "src": "macro3",
+   "dst": "delayMix",
+   "depth": 0.24499999999999997
+  },
+  {
+   "src": "macro4",
+   "dst": "drive",
+   "depth": 0.4
+  },
+  {
+   "src": "macro4",
+   "dst": "reso",
+   "depth": 0.13999999999999999
+  }
+ ],
+ "lfos": [
+  [
+   [
+    0,
+    0,
+    0.45
+   ],
+   [
+    0.25,
+    1,
+    -0.45
+   ],
+   [
+    0.5,
+    0,
+    0.45
+   ],
+   [
+    0.75,
+    -1,
+    -0.45
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0.25,
+    1,
+    0
+   ],
+   [
+    0.75,
+    -1,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    0,
+    0.45
+   ],
+   [
+    0.25,
+    1,
+    -0.45
+   ],
+   [
+    0.5,
+    0,
+    0.45
+   ],
+   [
+    0.75,
+    -1,
+    -0.45
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    1,
+    -1,
+    0
+   ]
+  ]
+ ]
+}

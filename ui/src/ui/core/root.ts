@@ -15,6 +15,8 @@ export interface ModDragState {
 interface OverlayEntry {
   node: Node;
   onDismiss?: () => void;
+  /** Panels like the preset browser stay open while the rest of the window is used */
+  persistent?: boolean;
 }
 
 let instance: Root | null = null;
@@ -145,8 +147,8 @@ export class Root {
 
   // --- Overlays ------------------------------------------------------------------
 
-  openOverlay(node: Node, onDismiss?: () => void): void {
-    this.overlays.push({ node, onDismiss });
+  openOverlay(node: Node, onDismiss?: () => void, persistent = false): void {
+    this.overlays.push({ node, onDismiss, persistent });
     this.invalidate();
   }
 
@@ -159,6 +161,15 @@ export class Root {
     const list = this.overlays;
     this.overlays = [];
     for (const o of list) o.onDismiss?.();
+    this.invalidate();
+  }
+
+  private closeTransientOverlays(clickedAt: Pt): void {
+    const stays = (o: OverlayEntry) => o.persistent || o.node.rect.contains(clickedAt);
+    const closing = this.overlays.filter((o) => !stays(o));
+    if (!closing.length) return;
+    this.overlays = this.overlays.filter(stays);
+    for (const o of closing) o.onDismiss?.();
     this.invalidate();
   }
 
@@ -214,8 +225,8 @@ export class Root {
     const p = this.toRef(e.clientX, e.clientY);
     const hit = this.hitTest(p);
 
-    // Clicking outside open overlays dismisses them; the click still reaches the panel
-    if (this.overlays.length > 0 && !this.overlays.some((o) => o.node.rect.contains(p))) this.closeAllOverlays();
+    // A click outside an overlay dismisses it (unless it is persistent); the click still reaches what's underneath
+    if (this.overlays.length > 0) this.closeTransientOverlays(p);
 
     const now = performance.now();
     const near = Math.hypot(p.x - this.downAt.x, p.y - this.downAt.y) < 6;
