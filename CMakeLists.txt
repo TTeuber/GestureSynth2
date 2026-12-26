@@ -51,6 +51,16 @@ include (FetchContent)
 set (FETCHCONTENT_QUIET ON)
 
 if (GS_BUILD_PLUGIN)
+    if (WIN32 AND NOT JUCE_WEBVIEW2_PACKAGE_LOCATION)
+        # JUCE looks for this package in a folder of packages, so give it a folder to look in.
+        set (JUCE_WEBVIEW2_PACKAGE_LOCATION "${CMAKE_BINARY_DIR}/nuget")
+        FetchContent_Declare (webview2
+            URL https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3485.44/microsoft.web.webview2.1.0.3485.44.nupkg
+            URL_HASH SHA256=bc09150b179246ac90189649b13be8e6b11b3ac200e817e18df106e1f3cf489e
+            DOWNLOAD_NAME webview2.zip
+            SOURCE_DIR "${JUCE_WEBVIEW2_PACKAGE_LOCATION}/Microsoft.Web.WebView2")
+        FetchContent_MakeAvailable (webview2)
+    endif ()
     FetchContent_Declare (JUCE
         GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
         GIT_TAG 9.0.7
