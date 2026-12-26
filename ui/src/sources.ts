@@ -4,7 +4,7 @@ import { type Slot, strip } from './layout';
 import { clamp, type Route, shapeAt, sourceIndex, sources } from './maths';
 import { openMacroName } from './menus';
 import { arm, begin, commit, end, findRoute, norm, on, onParam, reset, select, set, setDepth, setRoutes, showPage, state } from './state';
-import { attr, h, line, setText, text } from './svg';
+import { attr, fit, h, line, setText, text } from './svg';
 import { envAt, envPosition, trace } from './waves';
 
 // The gesture the synth is named after: pick up a source and drop it on what it
@@ -22,7 +22,7 @@ export function sourceStrip(parent: SVGGElement, overlay: SVGGElement): void {
 
     const name = text(sources[sourceIndex.get(slot.source)!].label, slot.x + slot.w / 2, slot.y + 97, 'small', g, { class: 'name' });
     if (macro) {
-      const rename = () => setText(name, (state.macros[n - 1] || `mac ${n}`).slice(0, 7));
+      const rename = () => setText(name, fit(state.macros[n - 1] || `mac ${n}`, 100));
       on('macros', rename);
       rename();
     }

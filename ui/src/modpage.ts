@@ -6,7 +6,7 @@ import { bands, curveParams, envRows, kMargin, kRight, lfoRows, routeSlot } from
 import { clamp, curve, type Point, type Route, shapeAt, sourceIndex, sources } from './maths';
 import { openMacroName, openRouteMenu } from './menus';
 import { arm, begin, commit, editRoute, end, kMaxRoutes, norm, on, onParam, reset, send, set, setRoutes, setShape, sourceName, state, value } from './state';
-import { attr, h, line, setText, text, uid } from './svg';
+import { attr, fit, h, line, setText, text, uid } from './svg';
 import { trace } from './waves';
 
 // The mod page: an editor for whichever source is selected, and every route.
@@ -309,7 +309,7 @@ function routeList(parent: SVGGElement): void {
       g.insertBefore(text('', tx, y + 29, 'small', g, { class: cls }), cut),
       text('', tx, y + 29, 'small', cut, { class: `${cls} over` }),
     ];
-    const texts = { from: both(x + 16, 'left'), to: both(x + 108, 'left'), depth: both(x + w - 56, 'right'), sign: both(x + w - 26, '') };
+    const texts = { from: both(x + 16, 'left'), to: both(x + 138, 'left'), depth: both(x + w - 56, 'right'), sign: both(x + w - 26, '') };
     const hit = h('rect', { class: 'hit', x, y, width: w - 48, height: tall }, g);
     const signHit = h('rect', { class: 'hit', x: x + w - 48, y, width: 48, height: tall }, g);
     h('title', {}, signHit).textContent = 'swing both ways, or one way only';
@@ -356,9 +356,8 @@ function routeList(parent: SVGGElement): void {
       attr(fill, { x: x + a * w, width: size });
       attr(clip, { x: x + a * w, width: size });
       attr(tint, { x });
-      const name = sourceName(s.id);
       const put = (t: SVGTextElement[], value: string) => t.forEach((e) => setText(e, value));
-      put(texts.from, name.length > 7 ? name.slice(0, 7) : name);
+      put(texts.from, fit(sourceName(s.id), 102));
       put(texts.to, fullLabel(r.to));
       put(texts.depth, String(Math.round(r.depth * 100)));
       put(texts.sign, r.bipolar ? '±' : '+');

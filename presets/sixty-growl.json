@@ -1,7 +1,7 @@
 {
   "format": "gesture-synth-2",
   "version": 1,
-  "name": "juno growl",
+  "name": "sixty growl",
   "category": "bass",
   "params": {
     "osc_saw": 0.8, "osc_sub": 0.7, "osc_range": "8",

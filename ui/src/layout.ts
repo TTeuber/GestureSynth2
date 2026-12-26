@@ -231,9 +231,9 @@ export interface Slot {
 /** The strip of sources: pictures for the ones with a shape, words for the rest. */
 export const strip: { pictures: Slot[]; words: Slot[] } = {
   pictures: [
-    ...[1, 2, 3, 4].map((n) => ({ source: `lfo${n}`, x: 120 + (n - 1) * 92, y: bands.strip.y, w: 72, h: 70 })),
-    ...[1, 2, 3, 4].map((n) => ({ source: `env${n}`, x: 500 + (n - 1) * 92, y: bands.strip.y, w: 72, h: 70 })),
-    ...[1, 2, 3, 4].map((n) => ({ source: `macro${n}`, x: 880 + (n - 1) * 92, y: bands.strip.y, w: 72, h: 70 })),
+    ...[1, 2, 3, 4].map((n) => ({ source: `lfo${n}`, x: 120 + (n - 1) * 76, y: bands.strip.y, w: 60, h: 70 })),
+    ...[1, 2, 3, 4].map((n) => ({ source: `env${n}`, x: 456 + (n - 1) * 88, y: bands.strip.y, w: 66, h: 70 })),
+    ...[1, 2, 3, 4].map((n) => ({ source: `macro${n}`, x: 824 + (n - 1) * 108, y: bands.strip.y, w: 84, h: 70 })),
   ],
   words: ['velocity', 'key', 'wheel', 'bend', 'pressure', 'slide', 'expression', 'random'].map((source, i) => ({
     source,

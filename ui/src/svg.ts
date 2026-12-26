@@ -35,6 +35,17 @@ export function setText(t: SVGTextElement, s: string): void {
   if (t.textContent !== s) t.textContent = s;
 }
 
+let pen: CanvasRenderingContext2D | undefined;
+/** Shortens small text to fit, measured without drawing it so hidden pages work too. */
+export function fit(s: string, width: number): string {
+  pen ??= document.createElement('canvas').getContext('2d')!;
+  pen.font = `500 30px ${getComputedStyle(document.body).fontFamily}`;
+  const wide = (t: string) => pen!.measureText(t).width;
+  let short = s;
+  while (short.length > 2 && wide(short) > width) short = `${short.replace(/\.$/, '').slice(0, -1).trimEnd()}.`;
+  return short;
+}
+
 let ids = 0;
 export const uid = () => `g${++ids}`;
 

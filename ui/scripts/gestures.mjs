@@ -13,6 +13,12 @@ const norm = (id) => page.state(`norm('${id}')`);
 const routes = () => page.state('state.routes');
 const depth = async (from, to) => (await routes()).find((r) => r.from === from && r.to === to)?.depth;
 const shot = (name) => (folder ? page.shot(join(folder, `${name}.png`)) : undefined);
+/** The middle of a source in the strip, wherever the layout has put it. */
+const source = (id) =>
+  page.run(`(() => {
+    const n = (k) => Number(document.querySelector('[aria-label="source ${id}"]').getAttribute(k));
+    return [n('x') + n('width') / 2, n('y') + n('height') / 2];
+  })()`);
 const tab = async (x) => page.click(x, 60);
 const tabs = { synth: 550, mod: 684, fx: 785, play: 884 };
 
@@ -67,7 +73,7 @@ await check('undo and redo step over whole edits', async () => {
   assert.notEqual(await norm('lp_cut'), now);
 });
 
-const lfo2 = [248, 1070];
+const lfo2 = await source('lfo2');
 await check('dropping a source on a control routes it at a quarter', async () => {
   await page.drag([lfo2, [500, 900], [660, 650]]);
   near(await depth('lfo2', 'osc_noise'), 0.25);
@@ -86,7 +92,7 @@ await check('escape lets go of the source', async () => {
   assert.equal(await page.state('state.armed'), null);
 });
 await check('holding still over a control catches it, and moving then sets the depth', async () => {
-  await page.drag([[630, 1070], [600, 900], [1040, 700]], { hold: true });
+  await page.drag([await source('env2'), [600, 900], [1040, 700]], { hold: true });
   await page.wait(350);
   await page.mouse('mouseMoved', 1040, 640, { held: true });
   await page.mouse('mouseMoved', 1040, 596, { held: true });
@@ -146,7 +152,7 @@ await check('the computer keyboard plays too', async () => {
 
 await check('the lfo can be redrawn', async () => {
   await tab(tabs.mod);
-  await page.click(156, 1130);
+  await page.click(...(await source('lfo1')));
   assert.equal(await page.state('state.selected'), 'lfo1');
   await page.type(['Escape']);
   await page.drag([[460, 170], [460, 300]]);
@@ -172,18 +178,18 @@ await check('a route tile edits its depth, direction and existence', async () =>
   await page.type(['Escape']);
 });
 await check('envelopes, curves, macros and players each have an editor', async () => {
-  await page.click(630, 1070);
+  await page.click(...(await source('env2')));
   await shot('mod-env');
-  await page.click(916, 1133);
+  await page.click(...(await source('macro1')));
   await shot('mod-macro');
-  await page.click(1320, 1052);
+  await page.click(...(await source('velocity')));
   await shot('mod-velocity');
-  await page.click(1320, 1148);
+  await page.click(...(await source('bend')));
   await shot('mod-bend');
   await page.type(['Escape']);
 });
 await check('a macro can be renamed', async () => {
-  await page.click(1010, 1133, { button: 'right' });
+  await page.click(...(await source('macro2')), { button: 'right' });
   await page.wait(80);
   await page.run(`document.querySelector('.field').value = 'Glow'`);
   await page.type(['Enter']);
