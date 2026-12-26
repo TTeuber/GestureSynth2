@@ -66,7 +66,13 @@ async function start(backend: Backend): Promise<void> {
   window.addEventListener('keydown', shortcuts);
   if (state.standalone) typingKeys();
 
-  requestAnimationFrame(() => requestAnimationFrame(() => send({ t: 'painted' })));
+  // Shown once the first frame is drawn. A window behind another gets no frames, so
+  // do not wait for one for ever.
+  await Promise.race([
+    new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))),
+    new Promise((late) => setTimeout(late, 250)),
+  ]);
+  send({ t: 'painted' });
 }
 
 function topBand(parent: SVGGElement, built: Map<string, SVGGElement>): void {

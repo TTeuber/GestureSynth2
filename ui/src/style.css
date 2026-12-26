@@ -73,7 +73,9 @@ text {
 .ctl.bypassed { opacity: 0.6; }
 .ctl.bypassed .fill { fill: var(--grey); }
 .ctl.bypassed .tint,
-.ctl.bypassed .stroke { stroke: var(--grey); }
+.ctl.bypassed .stroke,
+.ctl.bypassed .ink,
+.ctl.bypassed .ring { stroke: var(--grey); }
 .armed [data-page]:not([data-page='mod']) .words,
 .armed .ctl.untouched,
 .armed .region.untouched { opacity: 0.4; }

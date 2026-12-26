@@ -139,7 +139,7 @@ export function openMacroName(i: number): void {
     text(`name for macro ${i + 1}`, box.x + 40, box.y + 50, 'small', g, { class: 'left quiet' });
     field({ x: box.x + 40, y: box.y + 90, w: 520, h: 70 }, state.macros[i], `macro ${i + 1}`, (name) => {
       close();
-      setMacroName(i, name.toLowerCase().slice(0, 16));
+      setMacroName(i, name.toLowerCase().slice(0, 12));
     });
   });
 }

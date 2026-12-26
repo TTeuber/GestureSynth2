@@ -108,6 +108,8 @@ export async function openPage({ query = '', width = 1600, height = 1340, scale 
       }
       await wait(60);
     },
+    /** Makes pictures transparent where the page is. */
+    clear: () => cdp('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } }),
     async shot(path) {
       const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
       writeFileSync(path, Buffer.from(data, 'base64'));

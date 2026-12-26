@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#db2777"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">G</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The synth page's line: oscillator, filter, envelope. Rendered to icon.png by ui/scripts/icon.mjs -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#080c0b"/>
+  <path fill="#c56f78" d="M212 700V520L332 400V640L402 570V700Z"/>
+  <path fill="#4993c6" d="M402 700V500C470 480 520 480 552 340C590 480 600 600 628 700Z"/>
+  <path fill="#52a06f" d="M628 700C636 480 650 380 668 324C684 460 700 490 740 490C770 560 780 690 812 700Z"/>
+  <rect x="212" y="732" width="600" height="12" fill="#f5d44f"/>
 </svg>

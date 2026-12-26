@@ -1,0 +1,8 @@
+{
+  "format": "gesture-synth-2",
+  "version": 1,
+  "name": "init",
+  "category": "templates",
+  "params": {},
+  "routes": [{ "from": "wheel", "to": "vib_depth", "depth": 0.55 }]
+}

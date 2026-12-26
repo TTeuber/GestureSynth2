@@ -11,6 +11,9 @@ if (GS_UNIVERSAL)
 endif ()
 
 project (GestureSynth2 VERSION ${GS_VERSION} LANGUAGES C CXX)
+if (APPLE)
+    enable_language (OBJCXX)
+endif ()
 
 if (NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set (CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
