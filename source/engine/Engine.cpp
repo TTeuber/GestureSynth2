@@ -1,6 +1,7 @@
 #include "Engine.h"
 
 #include "../dsp/Math.h"
+#include "Arpeggiator.h"
 #include "Voice.h"
 
 #include <algorithm>
@@ -81,6 +82,16 @@ namespace gs2
         std::array<HeldNote, kMaxNoteStack> noteStack {};
         int stackSize = 0;
         VoiceTickInput tickInput;
+
+        // --- Arpeggiator ------------------------------------------------------------------
+        Arpeggiator arp;
+        bool arpOn = false, arpLatch = false, arpRunning = false;
+        double arpLocalBeat = 0.0;
+        int arpSamplesToStep = 0;
+        int arpSamplesToGateOff = -1;
+        std::array<Arpeggiator::Key, Arpeggiator::kMaxStepNotes> arpSounding {};
+        int numArpSounding = 0;
+        int arpNote = -1;
 
         // --- Controllers ---------------------------------------------------------------
         std::array<float, 17> channelBend {}, channelPressure {}, channelSlide {};
@@ -501,9 +512,9 @@ namespace gs2
             }
         }
 
-        void releaseVoice (Voice& v) noexcept
+        void releaseVoice (Voice& v, bool ignoreSustain = false) noexcept
         {
-            if (sustainDown)
+            if (sustainDown && ! ignoreSustain)
             {
                 v.held = false;
                 v.sustained = true;
@@ -535,13 +546,13 @@ namespace gs2
             startVoice (0, note, channel, velocity, ! legato);
         }
 
-        void noteOffDirect (int channel, int note) noexcept
+        void noteOffDirect (int channel, int note, bool ignoreSustain = false) noexcept
         {
             if (voiceMode == 0)
             {
                 for (auto& v : voices)
                     if (v.held && v.note == note && (! isMpe() || v.channel == channel))
-                        releaseVoice (v);
+                        releaseVoice (v, ignoreSustain);
                 return;
             }
 
@@ -558,7 +569,7 @@ namespace gs2
             }
             else
             {
-                releaseVoice (v);
+                releaseVoice (v, ignoreSustain);
             }
         }
 
@@ -591,6 +602,151 @@ namespace gs2
             for (auto& v : voices)
                 if (v.sustained)
                     v.release();
+            if (arpOn)
+            {
+                arp.releaseHeld (arpLatch, false);
+                if (! arp.hasNotes())
+                    stopArp();
+            }
+        }
+
+        // ================================================================================
+        // Arpeggiator
+
+        bool arpHostLocked() const noexcept { return transport.hostPlaying && transport.hostHasTempo; }
+        double arpBeatNow() const noexcept { return arpHostLocked() ? ppqNow() : arpLocalBeat; }
+        double samplesPerBeat() const noexcept { return static_cast<double> (sr) * 60.0 / static_cast<double> (std::max (1.0f, bpm)); }
+
+        // Next step boundary after `beat`. Swing lengthens the first step of each pair.
+        double nextArpBoundary (double beat) const noexcept
+        {
+            const double step = arpDivisionInBeats (paramInt (P::ArpRate));
+            const double pair = 2.0 * step;
+            const double first = pair * (0.5 + static_cast<double> (param (P::ArpSwing)) / 3.0);
+            const double base = std::floor (beat / pair) * pair;
+            const double eps = step * 1.0e-3;
+            if (beat + eps < base + first)
+                return base + first;
+            return base + pair;
+        }
+
+        void keyDownArp (int channel, int note, float velocity) noexcept
+        {
+            arp.keyDown (note, channel, velocity, arpLatch);
+            if (! arpRunning)
+            {
+                arpRunning = true;
+                arp.restart();
+                arpLocalBeat = 0.0;
+                arpSamplesToStep = 0; // play the first note right away
+                arpSamplesToGateOff = -1;
+            }
+        }
+
+        void keyUpArp (int channel, int note) noexcept
+        {
+            arp.keyUp (note, channel, arpLatch, sustainDown);
+            if (! arp.hasNotes())
+                stopArp();
+        }
+
+        void releaseArpNotes() noexcept
+        {
+            for (int i = 0; i < numArpSounding; ++i)
+                noteOffDirect (arpSounding[static_cast<size_t> (i)].channel, arpSounding[static_cast<size_t> (i)].note, true);
+            numArpSounding = 0;
+        }
+
+        void stopArp() noexcept
+        {
+            releaseArpNotes();
+            arpRunning = false;
+            arpNote = -1;
+        }
+
+        void arpStep() noexcept
+        {
+            releaseArpNotes();
+            numArpSounding = arp.nextStep (static_cast<Arpeggiator::Mode> (paramInt (P::ArpMode)), paramInt (P::ArpOctaves), rng, arpSounding.data());
+            for (int i = 0; i < numArpSounding; ++i)
+            {
+                const auto& k = arpSounding[static_cast<size_t> (i)];
+                noteOnDirect (k.channel, k.note, k.velocity);
+            }
+            arpNote = numArpSounding > 0 ? arpSounding[0].note : -1;
+
+            const double beat = arpBeatNow();
+            const double samples = (nextArpBoundary (beat) - beat) * samplesPerBeat();
+            arpSamplesToStep = std::max (1, static_cast<int> (std::ceil (samples)));
+            const float gate = param (P::ArpGate);
+            arpSamplesToGateOff = gate >= 0.999f ? -1 : std::max (1, static_cast<int> (static_cast<float> (arpSamplesToStep) * gate));
+        }
+
+        void handleArpEvents() noexcept
+        {
+            if (! arpRunning)
+                return;
+            if (arpSamplesToGateOff == 0)
+            {
+                releaseArpNotes();
+                arpSamplesToGateOff = -1;
+            }
+            if (arpSamplesToStep == 0)
+                arpStep();
+        }
+
+        // Called at block start: follow the arp on/off and latch switches
+        void updateArpSwitches() noexcept
+        {
+            const bool on = paramInt (P::ArpOn) != 0;
+            const bool latch = paramInt (P::ArpLatch) != 0;
+            if (on != arpOn)
+            {
+                arpOn = on;
+                if (on)
+                {
+                    // Hand the keys that are down over to the arpeggiator
+                    std::array<Arpeggiator::Key, Arpeggiator::kMaxKeys> down {};
+                    int count = 0;
+                    if (voiceMode == 0)
+                    {
+                        for (const auto& v : voices)
+                            if (v.held && count < Arpeggiator::kMaxKeys)
+                                down[static_cast<size_t> (count++)] = { v.note, v.channel, v.velocity, 0, true, false };
+                    }
+                    else
+                    {
+                        for (int i = 0; i < stackSize && count < Arpeggiator::kMaxKeys; ++i)
+                        {
+                            const auto& h = noteStack[static_cast<size_t> (i)];
+                            down[static_cast<size_t> (count++)] = { h.note, h.channel, h.velocity, 0, true, false };
+                        }
+                    }
+                    releaseAll();
+                    arp.clear();
+                    for (int i = 0; i < count; ++i)
+                        keyDownArp (down[static_cast<size_t> (i)].channel, down[static_cast<size_t> (i)].note, down[static_cast<size_t> (i)].velocity);
+                }
+                else
+                {
+                    // Keys still down keep sounding as normal notes
+                    stopArp();
+                    for (int i = 0; i < arp.size(); ++i)
+                        if (arp.key (i).down)
+                            noteOnDirect (arp.key (i).channel, arp.key (i).note, arp.key (i).velocity);
+                    arp.clear();
+                }
+            }
+            if (latch != arpLatch)
+            {
+                arpLatch = latch;
+                if (! latch && arpOn)
+                {
+                    arp.releaseHeld (false, sustainDown);
+                    if (! arp.hasNotes())
+                        stopArp();
+                }
+            }
         }
 
         // ================================================================================
@@ -668,7 +824,7 @@ namespace gs2
             t.peak = { peakL, peakR };
             peakL = peakR = 0.0f;
             t.bpm = bpm;
-            t.arpNote = -1;
+            t.arpNote = arpRunning ? arpNote : -1;
             telemetryOut.publish();
         }
 
@@ -687,6 +843,10 @@ namespace gs2
             modWheel = expression = 0.0f;
             smoothGlobalPressure = smoothGlobalSlide = smoothModWheel = smoothExpression = 0.0f;
             sustainDown = false;
+            arp.clear();
+            arpRunning = false;
+            numArpSounding = 0;
+            arpNote = -1;
             freeClock = {};
             scope = {};
             samplesToTick = 0;
@@ -719,6 +879,8 @@ namespace gs2
         // Pick up the current parameter values so MIDI arriving before the first block behaves
         d.readParameters();
         d.voiceMode = d.paramInt (P::VoiceMode);
+        d.arpOn = d.paramInt (P::ArpOn) != 0;
+        d.arpLatch = d.paramInt (P::ArpLatch) != 0;
         d.master.snap (dsp::dbToGain (d.param (P::Master)));
     }
 
@@ -746,6 +908,7 @@ namespace gs2
             if (! first)
                 d.releaseAll();
         }
+        d.updateArpSwitches();
         if (first)
             d.master.snap (dsp::dbToGain (d.param (P::Master)));
     }
@@ -754,18 +917,33 @@ namespace gs2
     {
         auto& d = *impl;
         int pos = 0;
+        const double beatsPerSample = static_cast<double> (d.bpm) / 60.0 / static_cast<double> (d.sr);
         while (pos < numSamples)
         {
+            d.handleArpEvents();
             if (d.samplesToTick == 0)
             {
                 d.controlTick (kControlInterval);
                 d.samplesToTick = kControlInterval;
             }
-            const int n = std::min (numSamples - pos, d.samplesToTick);
+            int n = std::min (numSamples - pos, d.samplesToTick);
+            if (d.arpRunning)
+            {
+                n = std::min (n, d.arpSamplesToStep);
+                if (d.arpSamplesToGateOff > 0)
+                    n = std::min (n, d.arpSamplesToGateOff);
+            }
             d.renderSegment (left + pos, right + pos, n);
             d.samplesToTick -= n;
             d.blockPos += n;
             pos += n;
+            if (d.arpRunning)
+            {
+                d.arpSamplesToStep -= n;
+                if (d.arpSamplesToGateOff > 0)
+                    d.arpSamplesToGateOff -= n;
+                d.arpLocalBeat += static_cast<double> (n) * beatsPerSample;
+            }
         }
     }
 
@@ -789,10 +967,20 @@ namespace gs2
             noteOff (channel, note, 0.0f);
             return;
         }
-        impl->noteOnDirect (channel, std::clamp (note, 0, 127), velocity);
+        note = std::clamp (note, 0, 127);
+        if (impl->arpOn)
+            impl->keyDownArp (channel, note, velocity);
+        else
+            impl->noteOnDirect (channel, note, velocity);
     }
 
-    void Engine::noteOff (int channel, int note, float) { impl->noteOffDirect (channel, note); }
+    void Engine::noteOff (int channel, int note, float)
+    {
+        if (impl->arpOn)
+            impl->keyUpArp (channel, note);
+        else
+            impl->noteOffDirect (channel, note);
+    }
 
     void Engine::pitchBend (int channel, float value)
     {
@@ -844,12 +1032,16 @@ namespace gs2
     void Engine::allNotesOff()
     {
         impl->sustainDown = false;
+        impl->arp.clear();
+        impl->stopArp();
         impl->releaseAll();
     }
 
     void Engine::allSoundOff()
     {
         auto& d = *impl;
+        d.arp.clear();
+        d.stopArp();
         d.stackSize = 0;
         for (auto& v : d.voices)
             v.kill();
