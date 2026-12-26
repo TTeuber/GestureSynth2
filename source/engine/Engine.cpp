@@ -1,6 +1,9 @@
 #include "Engine.h"
 
+#include "../dsp/Chorus.h"
 #include "../dsp/Math.h"
+#include "../dsp/Reverb.h"
+#include "../dsp/TapeDelay.h"
 #include "Arpeggiator.h"
 #include "Voice.h"
 
@@ -114,6 +117,11 @@ namespace gs2
         Transport transport;
         int blockPos = 0;
         float bpm = 120.0f;
+
+        // --- Effects -----------------------------------------------------------------------
+        dsp::Chorus chorus;
+        dsp::TapeDelay delay;
+        dsp::Reverb reverb;
 
         // --- Output ------------------------------------------------------------------------
         dsp::Ramp master;
@@ -400,7 +408,47 @@ namespace gs2
             }
             activeVoices.store (active, std::memory_order_relaxed);
 
+            updateEffects (n);
             master.set (dsp::dbToGain (globalPlain[static_cast<size_t> (idx (P::Master))]), n);
+        }
+
+        float global (P p) const noexcept { return globalPlain[static_cast<size_t> (idx (p))]; }
+        bool globalOn (P p) const noexcept { return global (p) >= 0.5f; }
+
+        void updateEffects (int n) noexcept
+        {
+            dsp::Chorus::Settings c;
+            c.on = globalOn (P::ChorusOn);
+            c.rate = global (P::ChorusRate);
+            c.depth = global (P::ChorusDepth);
+            c.mix = global (P::ChorusMix);
+            chorus.set (c, n);
+
+            dsp::TapeDelay::Settings d;
+            d.on = globalOn (P::DelayOn);
+            d.seconds = globalOn (P::DelaySync) ? divisionInBeats (static_cast<int> (std::lround (global (P::DelayDiv)))) * 60.0f / std::max (1.0f, bpm)
+                                                 : global (P::DelayTime) * 0.001f;
+            d.seconds = std::min (d.seconds, dsp::TapeDelay::kMaxSeconds);
+            d.feedback = global (P::DelayFeedback);
+            d.mix = global (P::DelayMix);
+            d.toneHz = global (P::DelayTone);
+            d.lowCutHz = global (P::DelayLowCut);
+            d.drive = global (P::DelayDrive);
+            d.wow = global (P::DelayWow);
+            d.wowRate = global (P::DelayWowRate);
+            d.pingPong = globalOn (P::DelayPingPong);
+            delay.set (d, n);
+
+            dsp::Reverb::Settings r;
+            r.on = globalOn (P::ReverbOn);
+            r.size = global (P::ReverbSize);
+            r.decay = global (P::ReverbDecay);
+            r.dampHz = global (P::ReverbDamp);
+            r.preDelayMs = global (P::ReverbPreDelay);
+            r.mod = global (P::ReverbMod);
+            r.lowCutHz = global (P::ReverbLowCut);
+            r.mix = global (P::ReverbMix);
+            reverb.set (r, n);
         }
 
         void tickVoice (Voice& v, float* src, int n) noexcept
@@ -760,6 +808,10 @@ namespace gs2
                 if (v.isAudible())
                     v.render (left, right, n);
 
+            chorus.process (left, right, n);
+            delay.process (left, right, n);
+            reverb.process (left, right, n);
+
             for (int i = 0; i < n; ++i)
             {
                 const float g = master.next();
@@ -849,6 +901,9 @@ namespace gs2
             arpNote = -1;
             freeClock = {};
             scope = {};
+            chorus.reset();
+            delay.reset();
+            reverb.reset();
             samplesToTick = 0;
             snapParams = true;
             master.snap (0.0f);
@@ -874,6 +929,9 @@ namespace gs2
             d.voices[i].prepare (d.sr, 0x9E3779B9u * static_cast<uint32_t> (i + 1));
         for (auto& l : d.globalLfos)
             l.prepare (d.sr);
+        d.chorus.prepare (d.sr);
+        d.delay.prepare (d.sr);
+        d.reverb.prepare (d.sr);
         d.resetState();
 
         // Pick up the current parameter values so MIDI arriving before the first block behaves

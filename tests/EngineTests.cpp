@@ -77,6 +77,7 @@ TEST_CASE ("a note plays at the right pitch and level", "[engine]")
 {
     Rig rig;
     rig.set (P::Cutoff, 1500.0f);
+    rig.set (P::ChorusOn, 0.0f); // the chorus' comb filtering would add zero crossings
     rig.engine.noteOn (1, 69, 1.0f);
     rig.run (1.0);
     const float hz = estimateHz (rig.left, 4800, rig.left.size());
